@@ -62,7 +62,7 @@ public:
     Encoder(const Encoder &) = delete;
     Encoder &operator=(const Encoder &) = delete;
 
-    bool init(ioRegAddress_t port, PinIndex s1, PinIndex s2, PinIndex key, bool pullUp = true)
+    bool init(ioRegAddress_t port, PinIndex s1, PinIndex s2, ioRegAddress_t keyPort, PinIndex key, bool pullUp = true)
     {
         ATOMIC_BLOCK(ATOMIC_RESTORESTATE)
         {
@@ -90,7 +90,7 @@ public:
             if (!m_s2.init(port, s2))
                 return fail(Error::GPIO_INIT_FAILED, Input::S2);
 
-            if (!m_key.init(port, key))
+            if (!m_key.init(keyPort, key))
                 return fail(Error::GPIO_INIT_FAILED, Input::KEY);
 
             const PinMode mode = pullUp ? PinMode::INPUT_PULLED_UP : PinMode::INPUT_FLOATING;

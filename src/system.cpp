@@ -3,8 +3,10 @@
 #include "system.h"
 
 #include "config.hpp"
+#include "drivers/sdCard.hpp"
 #include "funsape/peripheral/timer0.hpp"
 #include "funsape/peripheral/timer1.hpp"
+#include "funsape/peripheral/timer2.hpp"
 
 #include <ssd1306.h>
 #include <ssd1306_fonts.h>
@@ -36,6 +38,7 @@ void System::startDevices()
         Config::ENCODER_PORT,
         Config::ENCODER_S1_PIN,
         Config::ENCODER_S2_PIN,
+        Config::ENCODER_KEY_PORT,
         Config::ENCODER_KEY_PIN,
         Config::ENCODER_PULL_UP
     );
@@ -66,6 +69,8 @@ void System::startDevices()
 
     activeScreen = SCREEN::SENSORS;
     m_updateScreen = true;
+
+    //TODO: Read from saved config at SD Card
     fahrenheit = false;
 
     ssd1306_clearScreen();
@@ -73,21 +78,45 @@ void System::startDevices()
 
 void System::startPeripherals()
 {
+    constexpr uint32_t timer1Frequency = F_CPU / 1024UL;
+    constexpr uint32_t sampleCounts = timer1Frequency * Config::SAMPLE_PERIOD_MS / 1000UL;
+    constexpr uint32_t rtcCounts = timer1Frequency * Config::RTC_OFFSET_MS / 1000UL;
+
+    static_assert(sampleCounts >= 1 && sampleCounts <= 65536UL);
+    static_assert(rtcCounts >= 1 && rtcCounts <= sampleCounts);
+
     timer1.init(Timer1::Mode::CTC_OCRA, Timer1::ClockSource::PRESCALER_1024);
 
-    timer1.setCompareAValue(Config::SAMPLE_COMPARE);
+    timer1.setCompareAValue(sampleCounts - 1);
     timer1.activateCompareAInterrupt();
 
-    timer1.setCompareBValue(Config::RTC_COMPARE);
+    timer1.setCompareBValue(rtcCounts - 1);
     timer1.activateCompareBInterrupt();
 
-    encoderReady = encoderReady && pcint0.init(Config::ENCODER_INTERRUPT_PINS);
+    constexpr uint32_t timerFrequency = F_CPU / 64UL;
+    constexpr uint32_t encoderCounts = timerFrequency * Config::ENCODER_KEY_PERIOD_MS / 1000UL;
+    constexpr uint32_t sdTimerDivider = 1024UL * 1000UL;
+    constexpr uint32_t sdTimerCounts =
+        (F_CPU * Config::SD_TICK_PERIOD_MS + sdTimerDivider / 2) / sdTimerDivider;
 
+    static_assert(encoderCounts >= 1 && encoderCounts <= 256 && timerFrequency * Config::ENCODER_KEY_PERIOD_MS % 1000UL == 0);
+    static_assert(sdTimerCounts >= 1 && sdTimerCounts <= 256);
+    static_assert(Config::SD_TICK_PERIOD_MS == 10, "FatFs requires a 10 ms tick");
+
+    sdTimerReady = timer2.init(Timer2::Mode::CTC_OCRA, Timer2::ClockSource::PRESCALER_1024);
+    if (sdTimerReady)
+    {
+        timer2.setCompareAValue(sdTimerCounts - 1);
+        timer2.clearCompareAInterruptRequest();
+        timer2.activateCompareAInterrupt();
+    }
+
+    encoderReady = encoderReady && pcint0.init(Config::ENCODER_INTERRUPT_PINS);
     encoderReady = encoderReady && timer0.init(Timer0::Mode::CTC_OCRA, Timer0::ClockSource::PRESCALER_64);
 
     if (encoderReady)
     {
-        timer0.setCompareAValue(Config::ENCODER_KEY_COMPARE);
+        timer0.setCompareAValue(encoderCounts - 1);
         timer0.clearCompareAInterruptRequest();
         timer0.activateCompareAInterrupt();
         pcint0.activateInterrupt();
@@ -95,8 +124,29 @@ void System::startPeripherals()
 
 }
 
+void System::requestSdTick()
+{
+    m_fRequestSdTick = true;
+    if (sdIoActive)
+        serviceSdTick();
+}
+
+void System::serviceSdTick()
+{
+    bool tickRequested;
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE)
+    {
+        tickRequested = m_fRequestSdTick;
+        m_fRequestSdTick = false;
+    }
+
+    if (tickRequested)
+        SdCard::tick10ms();
+}
+
 void System::checkFlags()
 {
+    serviceSdTick();
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE)
     {
         sampleRequested = m_fRequestSample;
@@ -182,8 +232,36 @@ void System::inputRoutine()
 
 }
 
+void System::testSdCard()
+{
+    if (!sdTimerReady)
+    {
+        sdTestResult = FR_INT_ERR;
+        return;
+    }
+
+    sdIoActive = true;
+    FRESULT result = SdCard::mount();
+    if (result == FR_OK)
+    {
+        FIL file{};
+        result = SdCard::openFile(file, "0:/TESTE.TXT", FA_WRITE | FA_OPEN_ALWAYS);
+        if (result == FR_OK)
+        {
+            UINT written;
+            SdCard::writeFile(file, "teste\n", sizeof("teste\n"), written);
+            result = SdCard::closeFile(file);
+        }
+    }
+
+    sdIoActive = false;
+    sdTestResult = result;
+}
+
 void System::run()
 {
+    testSdCard();
+
     while (1)
     {
         checkFlags();
@@ -191,21 +269,20 @@ void System::run()
         sampleRoutine();
         inputRoutine();
         rtcRoutine();
-
-        if (m_updateScreen)
-        {
-            m_updateScreen = false;
-
-            drawScreen();
-        }
+        drawScreen();
     }
 }
 void System::drawScreen()
 {
-    if (activeScreen == SCREEN::SENSORS)
-        drawSensors();
-    else
-        drawConfig();
+    if (m_updateScreen)
+    {
+        m_updateScreen = false;
+
+        if (activeScreen == SCREEN::SENSORS)
+            drawSensors();
+        else
+            drawConfig();
+    }
 }
 
 void System::drawSensors()
@@ -271,9 +348,20 @@ void System::drawSensors()
 
     ssd1306_printFixed(0, 48, encoderReady ? "Clique: configurar" : "Falha no encoder", STYLE_NORMAL);
 
+    if (sdTestResult == FR_OK)
+    {
+        ssd1306_printFixed(0, 0, "SD: TESTE.TXT OK", STYLE_NORMAL);
+    }
+    else
+    {
+        snprintf_P(displayBuffer, sizeof(displayBuffer), PSTR("SD: erro %u"),
+                   static_cast<unsigned int>(sdTestResult));
+        ssd1306_printFixed(0, 0, displayBuffer, STYLE_NORMAL);
+    }
+
     if(dhtInitResult != DHT11::Result::OK || dhtSampleResult != DHT11::Result::OK)
     {
-        ssd1306_setCursor(0, 48);
+        ssd1306_setCursor(0, 24);
         ssd1306_print("DHT: ");
         ssd1306_print(DHT11::ResultString(dhtInitResult != DHT11::Result::OK ? dhtInitResult : dhtSampleResult));   
     }
@@ -310,6 +398,11 @@ void timer1CompareACallback()
 void timer0CompareACallback()
 {
     System::getInstance().sampleEncoderKey();
+}
+
+void timer2CompareACallback()
+{
+    System::getInstance().requestSdTick();
 }
 
 void pcint0InterruptCallback()

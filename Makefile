@@ -99,6 +99,7 @@ SOURCES_C     := $(call filter-dirs,$(call rwildcard, , *.c))
 SOURCES_CPP   := $(call filter-dirs,$(call rwildcard, , *.cpp))
 
 # Main code - CXX source files
+SOURCES_CPP   += $(addprefix lib/fatFs/,ff.cpp diskio.cpp mmc_avr_spi.cpp spiMaster.cpp)
 SOURCES_CXX   := $(sort $(SOURCES_C) $(SOURCES_CPP))
 
 # ==============================================================================
@@ -112,7 +113,7 @@ INCLUDES_ASM		:= $(addprefix -I, $(HEADERS_ASM))
 INCLUDES_H			:= $(addprefix -I, $(HEADERS_H))
 INCLUDES_HPP		:= $(addprefix -I, $(HEADERS_HPP))
 INCLUDES_HXX		:= $(sort $(INCLUDES_HPP) $(INCLUDES_H))
-INCLUDES_HXX 		+= -I$(SSD1306_DIR)/src
+INCLUDES_HXX 		+= -I$(SSD1306_DIR)/src -Ilib/fatFs
 INCLUDES_ALL		:= $(sort $(INCLUDES_ASM) $(INCLUDES_HXX))
 
 ifneq ($(USER_DEFINES_ASM),)
@@ -263,6 +264,8 @@ vpath %.asm $(sort $(dir $(SOURCES_ASM)))
 
 $(BUILD_DIR)/%.o: %.c Makefile | $(BUILD_DIR)
 	$(CC) -c $(FLAGS_C) -Wa,-a,-ad,-alms=$(BUILD_DIR)/$(notdir $(<:.c=.lst)) $< -o $@
+
+$(BUILD_DIR)/ff.o: private FLAGS_CPP += -include src/drivers/fatFsConfig.hpp
 
 $(BUILD_DIR)/%.o: %.cpp Makefile | $(BUILD_DIR)
 	$(CCPP) -c $(FLAGS_CPP) -Wa,-a,-ad,-alms=$(BUILD_DIR)/$(notdir $(<:.cpp=.lst)) $< -o $@
