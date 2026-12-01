@@ -126,11 +126,11 @@ public:
     {
         switch (error)
         {
-        case Error::NONE: return "No error";
-        case Error::NOT_INITIALIZED: return "Encoder not initialized";
-        case Error::INVALID_PIN: return "Invalid encoder pin index";
-        case Error::GPIO_INIT_FAILED: return "Encoder GPIO initialization failed";
-        case Error::GPIO_MODE_FAILED: return "Encoder GPIO mode configuration failed";
+        case Error::NONE:               return "No error";
+        case Error::NOT_INITIALIZED:    return "Not initialized";
+        case Error::INVALID_PIN:        return "Invalid Pin";
+        case Error::GPIO_INIT_FAILED:   return "Encoder GPIO initialization failed";
+        case Error::GPIO_MODE_FAILED:   return "Encoder GPIO mode configuration failed";
         }
 
         return "Unknown encoder error";

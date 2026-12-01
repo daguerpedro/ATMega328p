@@ -30,21 +30,15 @@ public:
     {
         switch (res)
         {
-        case Result::OK:
-            return "Ok";
-        case Result::Invalid:
-            return "Invalido";
-        case Result::NotInitialized:
-            return "Não Iniciado";
-        case Result::NoResponse:
-            return "Sem Resposta";
-        case Result::TimeOut:
-            return "TimeOut";
-        case Result::ChecksumError:
-            return "Checksum";
+            case Result::OK:                return "OK";
+            case Result::Invalid:           return "Invalid";
+            case Result::NotInitialized:    return "Not initialized";
+            case Result::NoResponse:        return "No response";
+            case Result::TimeOut:           return "Timeout";
+            case Result::ChecksumError:     return "Checksum error";
         }
 
-        return "Desconhecido";
+        return "Unknown";
     }
 
     struct Data

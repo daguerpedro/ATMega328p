@@ -33,7 +33,7 @@ void System::startDevices()
     );
     ssd1306_setCursor(0, 26);
 
-    encoderReady = encoder.init
+    encoder.init
     (
         Config::ENCODER_PORT,
         Config::ENCODER_S1_PIN,
@@ -78,75 +78,32 @@ void System::startDevices()
 
 void System::startPeripherals()
 {
-    constexpr uint32_t timer1Frequency = F_CPU / 1024UL;
-    constexpr uint32_t sampleCounts = timer1Frequency * Config::SAMPLE_PERIOD_MS / 1000UL;
-    constexpr uint32_t rtcCounts = timer1Frequency * Config::RTC_OFFSET_MS / 1000UL;
+    pcint0.init(Config::ENCODER_INTERRUPT_PINS);
+    pcint0.activateInterrupt();
 
-    static_assert(sampleCounts >= 1 && sampleCounts <= 65536UL);
-    static_assert(rtcCounts >= 1 && rtcCounts <= sampleCounts);
+    timer0.init(Timer0::Mode::CTC_OCRA, Timer0::ClockSource::PRESCALER_64);
+    timer0.setCompareAValue(((F_CPU / 64UL) * Config::ENCODER_KEY_PERIOD_MS / 1000UL) - 1);
+    timer0.activateCompareAInterrupt();
 
     timer1.init(Timer1::Mode::CTC_OCRA, Timer1::ClockSource::PRESCALER_1024);
-
-    timer1.setCompareAValue(sampleCounts - 1);
+    timer1.setCompareAValue(((F_CPU / 1024UL) * Config::SAMPLE_PERIOD_MS / 1000UL) - 1);
     timer1.activateCompareAInterrupt();
-
-    timer1.setCompareBValue(rtcCounts - 1);
+    timer1.setCompareBValue(((F_CPU / 1024UL) * Config::RTC_OFFSET_MS / 1000UL) - 1);
     timer1.activateCompareBInterrupt();
 
-    constexpr uint32_t timerFrequency = F_CPU / 64UL;
-    constexpr uint32_t encoderCounts = timerFrequency * Config::ENCODER_KEY_PERIOD_MS / 1000UL;
-    constexpr uint32_t sdTimerDivider = 1024UL * 1000UL;
-    constexpr uint32_t sdTimerCounts =
-        (F_CPU * Config::SD_TICK_PERIOD_MS + sdTimerDivider / 2) / sdTimerDivider;
-
-    static_assert(encoderCounts >= 1 && encoderCounts <= 256 && timerFrequency * Config::ENCODER_KEY_PERIOD_MS % 1000UL == 0);
-    static_assert(sdTimerCounts >= 1 && sdTimerCounts <= 256);
-    static_assert(Config::SD_TICK_PERIOD_MS == 10, "FatFs requires a 10 ms tick");
-
-    sdTimerReady = timer2.init(Timer2::Mode::CTC_OCRA, Timer2::ClockSource::PRESCALER_1024);
-    if (sdTimerReady)
-    {
-        timer2.setCompareAValue(sdTimerCounts - 1);
-        timer2.clearCompareAInterruptRequest();
-        timer2.activateCompareAInterrupt();
-    }
-
-    encoderReady = encoderReady && pcint0.init(Config::ENCODER_INTERRUPT_PINS);
-    encoderReady = encoderReady && timer0.init(Timer0::Mode::CTC_OCRA, Timer0::ClockSource::PRESCALER_64);
-
-    if (encoderReady)
-    {
-        timer0.setCompareAValue(encoderCounts - 1);
-        timer0.clearCompareAInterruptRequest();
-        timer0.activateCompareAInterrupt();
-        pcint0.activateInterrupt();
-    }
-
+    timer2.init(Timer2::Mode::CTC_OCRA, Timer2::ClockSource::PRESCALER_1024);
+    timer2.setCompareAValue(((F_CPU * Config::SD_TICK_PERIOD_MS + (1024UL * 1000UL) / 2) / (1024UL * 1000UL)) - 1);
+    timer2.activateCompareAInterrupt();
 }
 
-void System::requestSdTick()
+void System::sdRoutine()
 {
-    m_fRequestSdTick = true;
-    if (sdIoActive)
-        serviceSdTick();
-}
-
-void System::serviceSdTick()
-{
-    bool tickRequested;
-    ATOMIC_BLOCK(ATOMIC_RESTORESTATE)
-    {
-        tickRequested = m_fRequestSdTick;
-        m_fRequestSdTick = false;
-    }
-
     if (tickRequested)
         SdCard::tick10ms();
 }
 
 void System::checkFlags()
 {
-    serviceSdTick();
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE)
     {
         sampleRequested = m_fRequestSample;
@@ -154,6 +111,9 @@ void System::checkFlags()
 
         rtcRequested = m_fRequestRTC;
         m_fRequestRTC = false;
+
+        tickRequested = m_fRequestSdTick;
+        m_fRequestSdTick = false;
     }
 };
 
@@ -187,9 +147,6 @@ void System::rtcRoutine()
 
 void System::inputRoutine()
 {
-    if (!encoderReady)
-        return;
-
     const Encoder::InputAction action = encoder.getInputAction();
 
     if(activeScreen == SCREEN::SENSORS)
@@ -204,6 +161,7 @@ void System::inputRoutine()
         return;
     }
 
+    //TODO: salvar em sd
     if(activeScreen == SCREEN::CONFIG)
     {
         if(action.rotAction != Encoder::RotEvent::NONE)
@@ -232,43 +190,17 @@ void System::inputRoutine()
 
 }
 
-void System::testSdCard()
-{
-    if (!sdTimerReady)
-    {
-        sdTestResult = FR_INT_ERR;
-        return;
-    }
-
-    sdIoActive = true;
-    FRESULT result = SdCard::mount();
-    if (result == FR_OK)
-    {
-        FIL file{};
-        result = SdCard::openFile(file, "0:/TESTE.TXT", FA_WRITE | FA_OPEN_ALWAYS);
-        if (result == FR_OK)
-        {
-            UINT written;
-            SdCard::writeFile(file, "teste\n", sizeof("teste\n"), written);
-            result = SdCard::closeFile(file);
-        }
-    }
-
-    sdIoActive = false;
-    sdTestResult = result;
-}
-
 void System::run()
 {
-    testSdCard();
-
     while (1)
     {
         checkFlags();
 
+        sdRoutine();
         sampleRoutine();
         inputRoutine();
         rtcRoutine();
+
         drawScreen();
     }
 }
@@ -329,6 +261,14 @@ void System::drawSensors()
         ssd1306_printFixed(70, 24, displayBuffer, STYLE_NORMAL);
     }
 
+    //TODO: Remover check de initResult toda hora, se falhar ao iniciar devemos cancelar a rotina do dht.
+    if(dhtInitResult != DHT11::Result::OK || dhtSampleResult != DHT11::Result::OK)
+    {
+        ssd1306_setCursor(0, 24);
+        ssd1306_print("DHT: ");
+        ssd1306_print(DHT11::ResultString(dhtInitResult != DHT11::Result::OK ? dhtInitResult : dhtSampleResult));   
+    }
+
     if (rtcTimeValid)
     {
         snprintf_P(
@@ -339,32 +279,14 @@ void System::drawSensors()
             rtcBuffer.min,
             rtcBuffer.sec
         );
-        ssd1306_printFixed(30, 34, displayBuffer, STYLE_NORMAL);
+        ssd1306_printFixed(30, 38, displayBuffer, STYLE_NORMAL);
     }
     else
     {
-        ssd1306_printFixed(0, 34, (rtcRunning ? "RTC sem leitura" : "Falha ao ligar RTC "), STYLE_NORMAL);
+        ssd1306_printFixed(0, 38, "RTC sem leitura", STYLE_NORMAL);
     }
 
-    ssd1306_printFixed(0, 48, encoderReady ? "Clique: configurar" : "Falha no encoder", STYLE_NORMAL);
 
-    if (sdTestResult == FR_OK)
-    {
-        ssd1306_printFixed(0, 0, "SD: TESTE.TXT OK", STYLE_NORMAL);
-    }
-    else
-    {
-        snprintf_P(displayBuffer, sizeof(displayBuffer), PSTR("SD: erro %u"),
-                   static_cast<unsigned int>(sdTestResult));
-        ssd1306_printFixed(0, 0, displayBuffer, STYLE_NORMAL);
-    }
-
-    if(dhtInitResult != DHT11::Result::OK || dhtSampleResult != DHT11::Result::OK)
-    {
-        ssd1306_setCursor(0, 24);
-        ssd1306_print("DHT: ");
-        ssd1306_print(DHT11::ResultString(dhtInitResult != DHT11::Result::OK ? dhtInitResult : dhtSampleResult));   
-    }
 }
 
 void System::drawConfig()
@@ -407,5 +329,5 @@ void timer2CompareACallback()
 
 void pcint0InterruptCallback()
 {
-    System::getInstance().requestEncoder();
+    System::getInstance().updateEncoder();
 }

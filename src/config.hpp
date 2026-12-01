@@ -27,7 +27,7 @@ namespace Config
     constexpr uint8_t               ENCODER_KEY_PERIOD_MS = 1;      // 1 ms
     constexpr bool                  ENCODER_PULL_UP = true;
     
-    constexpr uint8_t               SD_TICK_PERIOD_MS = 10;          // 10 ms
+    constexpr uint8_t               SD_TICK_PERIOD_MS = 10;         // 10 ms
 
     constexpr Pcint0::Pin           ENCODER_INTERRUPT_PINS = static_cast<Pcint0::Pin>(
         (1 << static_cast<uint8_t>(ENCODER_S1_PIN)) |

@@ -18,23 +18,26 @@ public:
 
     void startDevices();
     void startPeripherals();
-    void run();
-    void requestSdTick();
 
+    void run();
+
+    inline void requestSdTick() {m_fRequestSdTick = true; };
     inline void requestRTC() { m_fRequestRTC = true; }
     inline void requestSample() { m_fRequestSample = true; };
-    inline void requestEncoder() { encoder.update(); };
+
+    inline void updateEncoder() { encoder.update(); };
     inline void sampleEncoderKey() { encoder.sampleKey(); }
 private:
+    void checkFlags();
+
     void sampleRoutine();
     void inputRoutine();
     void rtcRoutine();
+    void sdRoutine();
+
     void drawScreen();
     void drawSensors();
     void drawConfig();
-    void checkFlags();
-    void serviceSdTick();
-    void testSdCard();
 
     System() : rtc(), dht11(), encoder() {};
     ~System() = default;
@@ -46,12 +49,11 @@ private:
         uint8_t sec;
     };
 
-    bool encoderReady = false;
-    bool sdTimerReady = false;
-    uint8_t sdTestResult = 0;
+    //TODO: Mover para dentro da classe RTC?
     bool rtcRunning = false;
     bool rtcTimeValid = false;
 
+    //TODO: Mover para dentro da classe DHT?
     DHT11::Result dhtInitResult = DHT11::Result::NotInitialized;
     DHT11::Result dhtSampleResult = DHT11::Result::NotInitialized;
 
@@ -64,13 +66,13 @@ private:
     Encoder encoder;
 
     volatile bool m_fRequestSdTick = false;
-    volatile bool sdIoActive = false;
     volatile bool m_fRequestRTC = false;
     volatile bool m_fRequestSample = false;
+    
     bool m_updateScreen = false;
-
     bool sampleRequested = false;
     bool rtcRequested = false;
+    bool tickRequested = false;
 
     enum SCREEN : uint8_t
     {
