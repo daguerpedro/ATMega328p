@@ -39,10 +39,14 @@ namespace
         const FRESULT result = SdCard::writeFile(file, data, size, written);
         return result == FR_OK && written != size ? FR_DENIED : result;
     }
+
+    uint16_t curSample = 0;
 }
 
 void System::run()
 {
+    // rtc.setTime( 14, 22, 00 );
+
     loadCfg();
     loadCSV();
         
@@ -170,7 +174,33 @@ void System::sampleRoutine()
     if (sampleRequested)
     {
         if (dhtInitResult == DHT11::Result::OK)
+        {
             dhtSampleResult = dht11.read(dhtBuffer);
+            curSample++;
+            
+            if(dhtSampleResult == DHT11::Result::OK)
+            {
+                if (fahrenheit)
+                {
+                    const unsigned celsiusTenths = dhtBuffer.temperature * 10U + dhtBuffer.temperatureDecimal;
+                    const unsigned temperature = (celsiusTenths * 9U + 2U) / 5U + 320U;
+                    
+                    dhtBuffer.temperature = temperature / 10U;
+                    dhtBuffer.temperatureDecimal = temperature % 10U;
+                    
+                }
+
+                if(curSample >= Config::SAMPLE_TO_SAVE)
+                {
+                    curSample = 0;
+                    writeRecord(nullptr, dhtBuffer.temperature, dhtBuffer.temperatureDecimal);
+                }
+            }
+        }
+        else
+        {
+            raiseError();
+        }
 
         if (activeScreen == SCREEN::SENSORS)
             updateScreen = true;
@@ -330,7 +360,7 @@ void System::writeRecord(const char *logMessage, unsigned degrees, unsigned deci
     else
     {
         length = snprintf_P(
-            buffer, sizeof(buffer), PSTR("%u-%02u-%02u,%02u:%02u:%02u,%u.%u,°%c,%u.%u,%%\n"),
+            buffer, sizeof(buffer), PSTR("%u-%02u-%02u;%02u:%02u:%02u;%u,%u;°%c;%u,%u;%%\n"),
             data.ano, data.mes, data.dia, data.hora, data.min, data.sec,
             degrees, decimals, fahrenheit ? 'F' : 'C', dhtBuffer.humidity, dhtBuffer.humidityDecimal
         );
@@ -373,28 +403,11 @@ void System::drawSensors()
 
     if (dhtSampleResult == DHT11::Result::OK)
     {
-        unsigned degrees = dhtBuffer.temperature;
-        unsigned decimals = dhtBuffer.temperatureDecimal;
-
-        if (fahrenheit)
-        {
-            const unsigned celsiusTenths = degrees * 10U + decimals;
-            const unsigned temperature = (celsiusTenths * 9U + 2U) / 5U + 320U;
-            degrees = temperature / 10U;
-            decimals = temperature % 10U;
-        }
-
         display.print_P(
             27, 24, PSTR("%u.%u*%c  "),
-            degrees, decimals, fahrenheit ? 'F' : 'C'
+            dhtBuffer.temperature, dhtBuffer.temperatureDecimal, fahrenheit ? 'F' : 'C'
         );
         display.print_P(70, 24, PSTR("%u%%  "), static_cast<unsigned>(dhtBuffer.humidity));
-
-        writeRecord(nullptr, degrees, decimals);
-    }
-    else
-    {
-        raiseError();
     }
 
     if (rtcTimeValid)
