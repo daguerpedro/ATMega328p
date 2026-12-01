@@ -1,4 +1,13 @@
-
+/**
+ * @file dht11.hpp
+ * @author Pedro Daguer
+ * @brief Driver para o sensor de temperatura e umidade DHT11 & KY015 para ATMega328p.
+ * @version 1.0.0
+ * @date 2026-12-01
+ * 
+ * @copyright Copyright (c) 2026
+ * 
+ */
 #pragma once
 
 #include <avr/pgmspace.h>

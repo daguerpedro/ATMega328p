@@ -1,3 +1,13 @@
+/**
+ * @file system.h
+ * @author Pedro Daguer
+ * @brief Gerencia os periféricos, dispositivos internos e externos, interrupções entre outros.
+ * @version 1.0.0
+ * @date 2026-12-01
+ * 
+ * @copyright Copyright (c) 2026
+ * 
+ */
 #pragma once
 
 #include <ff.h>

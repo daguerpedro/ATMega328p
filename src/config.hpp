@@ -1,3 +1,13 @@
+/**
+ * @file config.hpp
+ * @author Pedro Daguer
+ * @brief Configurações dos periféricos e dispositivos internos/externos.
+ * @version 1.0.0
+ * @date 2026-12-01
+ * 
+ * @copyright Copyright (c) 2026
+ * 
+ */
 #pragma once
 
 #include <stdint.h>

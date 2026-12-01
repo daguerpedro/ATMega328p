@@ -1,3 +1,13 @@
+/**
+ * @file sdCard.hpp
+ * @author Pedro Daguer
+ * @brief Wrapper para a lib FatFS para ATMega328p.
+ * @version 1.0.0
+ * @date 2026-12-01
+ * 
+ * @copyright Copyright (c) 2026
+ * 
+ */
 #pragma once
 
 #include <avr/pgmspace.h>

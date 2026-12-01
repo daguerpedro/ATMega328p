@@ -1,3 +1,13 @@
+/**
+ * @file encoder.hpp
+ * @author Pedro Daguer
+ * @brief "Driver" Para o Encoder Rotativo com Botão (PEC11R)
+ * @version 1.0.0
+ * @date 2026-12-01
+ * 
+ * @copyright Copyright (c) 2026
+ * 
+ */
 #pragma once
 
 #include "../funsape/peripheral/gpioPin.hpp"
