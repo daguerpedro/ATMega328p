@@ -1,0 +1,342 @@
+#pragma once
+
+#include <avr/pgmspace.h>
+#include <stdarg.h>
+#include <stdio.h>
+
+#include "funsape/globalDefines.hpp"
+#include "twi.hpp"
+
+class SSD1306
+{
+public:
+    bool init(uint8_t address, bool flip = false);
+    bool setPosition(uint8_t page, uint8_t column);
+    bool clearDisplay();
+
+    bool print(uint8_t x, uint8_t y, const char *text);
+    bool print_P(uint8_t x, uint8_t y, PGM_P text);
+
+    template <typename Arg, typename... Args>
+    bool print(uint8_t x, uint8_t y, const char *format, Arg arg, Args... args)
+    {
+        return printFormatted(x, y, false, format, arg, args...);
+    }
+
+    template <typename Arg, typename... Args>
+    bool print_P(uint8_t x, uint8_t y, PGM_P format, Arg arg, Args... args)
+    {
+        return printFormatted(x, y, true, format, arg, args...);
+    }
+
+private:
+    struct TextOutput
+    {
+        SSD1306 &display;
+        uint8_t column;
+        bool ok = true;
+    };
+
+    static constexpr uint8_t width = 128;
+    static constexpr uint8_t height = 64;
+    static constexpr uint8_t pageHeight = 8;
+    static constexpr uint8_t glyphWidth = 6;
+
+    static const uint8_t font6x8[][glyphWidth - 1] PROGMEM;
+
+    uint8_t m_address = 0xFF;
+
+    bool startText(uint8_t x, uint8_t y);
+    bool printText(uint8_t x, uint8_t y, const char *text, bool fromFlash);
+    bool printFormatted(uint8_t x, uint8_t y, bool fromFlash, const char *format, ...);
+    static int putCharacter(char character, FILE *stream);
+    bool writeCharacter(TextOutput &output, char character);
+};
+
+inline const uint8_t SSD1306::font6x8[][SSD1306::glyphWidth - 1] PROGMEM = {
+    {0x00, 0x00, 0x00, 0x00, 0x00},
+    {0x00, 0x00, 0x5F, 0x00, 0x00},
+    {0x00, 0x07, 0x00, 0x07, 0x00},
+    {0x14, 0x7F, 0x14, 0x7F, 0x14},
+    {0x24, 0x2A, 0x7F, 0x2A, 0x12},
+    {0x63, 0x13, 0x08, 0x64, 0x63},
+    {0x36, 0x49, 0x55, 0x22, 0x50},
+    {0x00, 0x04, 0x03, 0x00, 0x00},
+    {0x00, 0x1C, 0x22, 0x41, 0x00},
+    {0x00, 0x41, 0x22, 0x1C, 0x00},
+    {0x2A, 0x1C, 0x3E, 0x1C, 0x2A},
+    {0x08, 0x08, 0x3E, 0x08, 0x08},
+    {0x00, 0x40, 0x30, 0x10, 0x00},
+    {0x00, 0x08, 0x08, 0x08, 0x00},
+    {0x00, 0x00, 0x60, 0x60, 0x00},
+    {0x40, 0x30, 0x08, 0x06, 0x01},
+    {0x3E, 0x51, 0x49, 0x45, 0x3E},
+    {0x00, 0x42, 0x7F, 0x40, 0x00},
+    {0x62, 0x51, 0x49, 0x49, 0x46},
+    {0x41, 0x49, 0x49, 0x49, 0x36},
+    {0x18, 0x14, 0x12, 0x7F, 0x10},
+    {0x2F, 0x49, 0x49, 0x49, 0x31},
+    {0x3C, 0x4A, 0x49, 0x49, 0x30},
+    {0x01, 0x71, 0x09, 0x05, 0x03},
+    {0x36, 0x49, 0x49, 0x49, 0x36},
+    {0x06, 0x49, 0x49, 0x29, 0x1E},
+    {0x00, 0x00, 0x36, 0x36, 0x00},
+    {0x00, 0x40, 0x36, 0x16, 0x00},
+    {0x08, 0x14, 0x22, 0x41, 0x00},
+    {0x14, 0x14, 0x14, 0x14, 0x14},
+    {0x00, 0x41, 0x22, 0x14, 0x08},
+    {0x02, 0x01, 0x51, 0x09, 0x06},
+    {0x3E, 0x41, 0x5D, 0x55, 0x5E},
+    {0x7C, 0x12, 0x11, 0x12, 0x7C},
+    {0x7F, 0x49, 0x49, 0x49, 0x36},
+    {0x3E, 0x41, 0x41, 0x41, 0x41},
+    {0x7F, 0x41, 0x41, 0x22, 0x1C},
+    {0x7F, 0x49, 0x49, 0x49, 0x41},
+    {0x7F, 0x09, 0x09, 0x09, 0x01},
+    {0x3E, 0x41, 0x41, 0x49, 0x79},
+    {0x7F, 0x08, 0x08, 0x08, 0x7F},
+    {0x00, 0x41, 0x7F, 0x41, 0x00},
+    {0x20, 0x40, 0x41, 0x3F, 0x01},
+    {0x7F, 0x08, 0x14, 0x22, 0x41},
+    {0x7F, 0x40, 0x40, 0x40, 0x40},
+    {0x7F, 0x02, 0x0C, 0x02, 0x7F},
+    {0x7F, 0x02, 0x04, 0x08, 0x7F},
+    {0x3E, 0x41, 0x41, 0x41, 0x3E},
+    {0x7F, 0x09, 0x09, 0x09, 0x06},
+    {0x3E, 0x41, 0x51, 0x21, 0x5E},
+    {0x7F, 0x09, 0x19, 0x29, 0x46},
+    {0x46, 0x49, 0x49, 0x49, 0x31},
+    {0x01, 0x01, 0x7F, 0x01, 0x01},
+    {0x3F, 0x40, 0x40, 0x40, 0x3F},
+    {0x0F, 0x30, 0x40, 0x30, 0x0F},
+    {0x7F, 0x20, 0x18, 0x20, 0x7F},
+    {0x63, 0x14, 0x08, 0x14, 0x63},
+    {0x03, 0x04, 0x78, 0x04, 0x03},
+    {0x61, 0x51, 0x49, 0x45, 0x43},
+    {0x00, 0x7F, 0x41, 0x41, 0x00},
+    {0x01, 0x06, 0x08, 0x30, 0x40},
+    {0x00, 0x41, 0x41, 0x7F, 0x00},
+    {0x04, 0x02, 0x01, 0x02, 0x04},
+    {0x40, 0x40, 0x40, 0x40, 0x40},
+    {0x00, 0x01, 0x02, 0x04, 0x00},
+    {0x20, 0x54, 0x54, 0x54, 0x78},
+    {0x7F, 0x48, 0x44, 0x44, 0x38},
+    {0x38, 0x44, 0x44, 0x44, 0x28},
+    {0x38, 0x44, 0x44, 0x48, 0x7F},
+    {0x38, 0x54, 0x54, 0x54, 0x58},
+    {0x04, 0x7E, 0x05, 0x01, 0x00},
+    {0x08, 0x54, 0x54, 0x54, 0x3C},
+    {0x7F, 0x08, 0x04, 0x04, 0x78},
+    {0x00, 0x44, 0x7D, 0x40, 0x00},
+    {0x20, 0x40, 0x44, 0x3D, 0x00},
+    {0x7F, 0x10, 0x28, 0x44, 0x00},
+    {0x00, 0x41, 0x7F, 0x40, 0x00},
+    {0x7C, 0x04, 0x18, 0x04, 0x78},
+    {0x7C, 0x08, 0x04, 0x04, 0x78},
+    {0x38, 0x44, 0x44, 0x44, 0x38},
+    {0x7C, 0x14, 0x14, 0x14, 0x08},
+    {0x08, 0x14, 0x14, 0x14, 0x7C},
+    {0x7C, 0x08, 0x04, 0x04, 0x08},
+    {0x48, 0x54, 0x54, 0x54, 0x24},
+    {0x04, 0x3F, 0x44, 0x44, 0x20},
+    {0x3C, 0x40, 0x40, 0x20, 0x7C},
+    {0x1C, 0x20, 0x40, 0x20, 0x1C},
+    {0x3C, 0x40, 0x30, 0x40, 0x3C},
+    {0x44, 0x28, 0x10, 0x28, 0x44},
+    {0x0C, 0x50, 0x50, 0x50, 0x3C},
+    {0x44, 0x64, 0x54, 0x4C, 0x44},
+    {0x00, 0x08, 0x36, 0x41, 0x41},
+    {0x00, 0x00, 0x7F, 0x00, 0x00},
+    {0x41, 0x41, 0x36, 0x08, 0x00},
+    {0x08, 0x04, 0x08, 0x10, 0x08},
+};
+
+inline bool SSD1306::init(uint8_t address, bool flip)
+{
+    m_address = 0xFF;
+    if (address > 0x7F || twi.init(100000, TWI::Prescaler::PS_1) != TWI::Result::OK)
+        return false;
+
+    // Sequencia de inicialização
+    const uint8_t setupCommands[] = {
+        0x00,    // 8.1.5.2 Write mode for I2C: 5) A) | Direciona para o comando
+        0xAE, // Display OFF
+
+        0xD5, 0x80, // Display clock divide ratio
+        0xA8, 0x3F, // Multiplex ratio: 1/64
+        0xD3, 0x00, // Display offset: 0
+        0x40,       // Start line: 0
+
+        0x8D, 0x14, // Enable charge pump
+
+        0x20, 0x02, // Page Addressing Mode
+
+        static_cast<uint8_t>(flip ? 0xA0 : 0xA1), // Segment remap
+        static_cast<uint8_t>(flip ? 0xC0 : 0xC8), // COM scan direction
+
+        0xDA, 0x12, // COM pins hardware configuration
+
+        0x81, 0x7F, // Contrast control
+
+        0xD9, 0xF1, // Pre-charge period
+        0xDB, 0x40, // VCOMH deselect level
+
+        0xA4, // Resume to RAM content display
+        0xA6, // Normal display
+
+        0xAF // Display ON
+
+    };
+
+    // 8.1.5 MCU I2C Interface: SSD1306 has to recognize the slave address before transmitting or receiving any information
+    if (twi.write(address, setupCommands, sizeof(setupCommands)) != TWI::Result::OK)
+        return false;
+
+    m_address = address;
+    return true;
+}
+
+inline bool SSD1306::setPosition(uint8_t page, uint8_t column)
+{
+    if (page >= height / pageHeight || column >= width)
+        return false;
+
+    const uint8_t commands[] = {
+        0x00,
+        static_cast<uint8_t>(0xB0 | page),
+        static_cast<uint8_t>(column & 0x0F),
+        static_cast<uint8_t>(0x10 | (column >> 4))
+    };
+    return twi.write(m_address, commands, sizeof(commands)) == TWI::Result::OK;
+}
+
+inline bool SSD1306::clearDisplay()
+{
+    constexpr uint8_t chunkWidth = 16;
+    const uint8_t blank[chunkWidth + 1] = {0x40};
+    for (uint8_t page = 0; page < height / pageHeight; ++page)
+    {
+        if (!setPosition(page, 0))
+            return false;
+
+        for (uint8_t column = 0; column < width; column += chunkWidth)
+        {
+            if (twi.write(m_address, blank, sizeof(blank)) != TWI::Result::OK)
+                return false;
+        }
+    }
+    return true;
+}
+
+inline bool SSD1306::print(uint8_t x, uint8_t y, const char *text)
+{
+    return printText(x, y, text, false);
+}
+
+inline bool SSD1306::print_P(uint8_t x, uint8_t y, PGM_P text)
+{
+    return printText(x, y, text, true);
+}
+
+inline bool SSD1306::startText(uint8_t x, uint8_t y)
+{
+    return y < height && y % pageHeight == 0 && setPosition(y / pageHeight, x);
+}
+
+inline bool SSD1306::printText(uint8_t x, uint8_t y, const char *text, bool fromFlash)
+{
+    if (!text || !startText(x, y))
+        return false;
+
+    TextOutput output{*this, x};
+    while (output.column <= width - glyphWidth)
+    {
+        const char character = fromFlash ? static_cast<char>(pgm_read_byte(text)) : *text;
+        if (character == '\0')
+            break;
+
+        if (!writeCharacter(output, character))
+            return false;
+
+        ++text;
+    }
+    return true;
+}
+
+inline bool SSD1306::printFormatted(uint8_t x, uint8_t y, bool fromFlash, const char *format, ...)
+{
+    if (!format || !startText(x, y))
+        return false;
+
+    TextOutput output{*this, x};
+    FILE stream{};
+    fdev_setup_stream(&stream, putCharacter, nullptr, _FDEV_SETUP_WRITE);
+    fdev_set_udata(&stream, &output);
+
+    va_list args;
+    va_start(args, format);
+    const int result = fromFlash ? vfprintf_P(&stream, format, args) : vfprintf(&stream, format, args);
+    va_end(args);
+    return result >= 0 && output.ok;
+}
+
+inline int SSD1306::putCharacter(char character, FILE *stream)
+{
+    auto &output = *static_cast<TextOutput *>(fdev_get_udata(stream));
+    if (output.ok && output.column <= width - glyphWidth)
+        output.ok = output.display.writeCharacter(output, character);
+
+    return output.ok ? 0 : _FDEV_ERR;
+}
+
+inline bool SSD1306::writeCharacter(TextOutput &output, char character)
+{
+    if (character < ' ' || character > '~')
+        character = '?';
+
+    const uint8_t *glyph = font6x8[character - ' '];
+    uint8_t packet[glyphWidth + 1] = {0x40};
+    for (uint8_t i = 0; i < glyphWidth - 1; ++i)
+        packet[i + 1] = pgm_read_byte(glyph + i);
+
+    if (twi.write(m_address, packet, sizeof(packet)) != TWI::Result::OK)
+        return false;
+
+    output.column += glyphWidth;
+    return true;
+}
+
+/*
+0x81: Set Contrast Control
+0xA4: Entire Display ON
+0xA5: Entire Display ON
+0xA6: Set Normal/Inverse Display
+0xA7: Set Normal/Inverse Display
+0xAE: Set Display ON/OFF
+0xAF: Set Display ON/OFF
+0x26: Continuous Horizontal Scroll Setup
+0x27: Continuous Horizontal Scroll Setup
+0x29: Continuous Vertical and Horizontal Scroll Setup
+0x2A: Continuous Vertical and Horizontal Scroll Setup
+0x2E: Deactivate scroll
+0x2F: Activate scroll
+0xA3: Set Vertical Scroll Area
+0x00: Set Lower Column Start Address for Page Addressing Mode (00h~0Fh)
+0x10: Set Higher Column Start Address for Page Addressing Mode (10h~1Fh)
+0x20: Set Memory Addressing Mode
+0x21: Set Column Address
+0x22: Set Page Address
+0xB0: Set Page Start Address for Page Addressing Mode (B0h~B7h)
+0x40: Set Display Start Line (40h~7Fh)
+0xA0: Set Segment Re-map
+0xA1: Set Segment Re-map
+0xA8: Set Multiplex Ratio
+0xC0: Set COM Output Scan Direction
+0xC8: Set COM Output Scan Direction
+0xD3: Set Display Offset
+0xDA: Set COM Pins Hardware Configuration
+0xD5: Set Display Clock Divide Ratio/Oscillator Frequency
+0xD9: Set Pre-charge Period
+0xDB: Set VCOMH Deselect Level
+0xE3: NOP
+*/

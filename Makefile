@@ -15,7 +15,7 @@ BUILD_DIR								?= build
 BUILD_NAME								?= application
 COMPILE_C_AS_CPP						?= 1
 COMPILER_DEBUG							?= 0
-COMPILER_OPT							?= -Og
+COMPILER_OPT							?= -Os
 COMPILER_PATH							?=
 COMPILER_STD_C							?= c11
 COMPILER_STD_CPP						?= c++17
@@ -33,10 +33,6 @@ USER_FLAGS_C							?= -Wno-switch
 USER_FLAGS_CPP							?= -Wno-switch
 USER_LIBS								?=
 include port.mk
-SSD1306_DIR := lib/ssd1306
-
-USER_LIBS += ssd1306
-LIBRARY_PATH += -L$(SSD1306_DIR)/bld
 
 # ==============================================================================
 # Function definitions
@@ -99,6 +95,7 @@ SOURCES_C     := $(call filter-dirs,$(call rwildcard, , *.c))
 SOURCES_CPP   := $(call filter-dirs,$(call rwildcard, , *.cpp))
 
 # Main code - CXX source files
+SOURCES_CPP   += $(addprefix lib/fatFs/,ff.cpp diskio.cpp mmc_avr_spi.cpp spiMaster.cpp)
 SOURCES_CXX   := $(sort $(SOURCES_C) $(SOURCES_CPP))
 
 # ==============================================================================
@@ -112,7 +109,7 @@ INCLUDES_ASM		:= $(addprefix -I, $(HEADERS_ASM))
 INCLUDES_H			:= $(addprefix -I, $(HEADERS_H))
 INCLUDES_HPP		:= $(addprefix -I, $(HEADERS_HPP))
 INCLUDES_HXX		:= $(sort $(INCLUDES_HPP) $(INCLUDES_H))
-INCLUDES_HXX 		+= -I$(SSD1306_DIR)/src
+INCLUDES_HXX 		+= -Ilib/fatFs
 INCLUDES_ALL		:= $(sort $(INCLUDES_ASM) $(INCLUDES_HXX))
 
 ifneq ($(USER_DEFINES_ASM),)

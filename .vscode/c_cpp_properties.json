@@ -7,7 +7,8 @@
             "cppStandard": "c++17",
             "includePath": [
                 "${workspaceFolder}/**",
-                "/usr/lib/avr/include"
+                "/usr/lib/avr/include",
+                "${workspaceFolder}/src/drivers"
             ],
             "compilerArgs": [
                 "-g",
