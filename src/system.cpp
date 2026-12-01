@@ -13,6 +13,58 @@
 #include <stdio.h>
 #include <util/atomic.h>
 
+void System::run()
+{
+    loadCfg();
+    loadCSV();
+        
+    delayMs(1000);  // Dar um tempo para mostrar SPLASH e para o DHT iniciar
+
+    activeScreen = SCREEN::SENSORS;
+    updateScreen = true;
+
+    while (1)
+    {
+        checkFlags();
+
+        sampleRoutine();
+        inputRoutine();
+        rtcRoutine();
+
+        drawScreen();
+    }
+}
+
+void System::raiseError()
+{
+    if(sdResult != FRESULT::FR_OK)
+    {
+        snprintf(displayBuffer, sizeof(displayBuffer), "SD: %s", SdCard::ResultString(sdResult));
+        ssd1306_printFixed(0, 0, displayBuffer, EFontStyle::STYLE_NORMAL);
+        
+        writeLog(displayBuffer);
+    }
+
+    if(dhtSampleResult != DHT11::Result::OK)
+    {
+        snprintf(displayBuffer, sizeof(displayBuffer), "DHT: %s", DHT11::ResultString(dhtSampleResult));
+        ssd1306_printFixed(0, 24, displayBuffer, EFontStyle::STYLE_NORMAL); 
+
+        writeLog(displayBuffer);
+    }
+
+    if(rtcRunning == false)
+    {
+        writeLog("RTC Não iniiado");
+    }
+
+    if(rtcTimeValid == false)
+    {
+        ssd1306_printFixed(0, 38, "RTC sem leitura", STYLE_NORMAL);
+        writeLog("RTC Sem leitura");
+    }
+}
+
 void System::startDevices()
 {
     ssd1306_128x64_i2c_initEx
@@ -24,15 +76,8 @@ void System::startDevices()
     ssd1306_flipVertical(1);
     ssd1306_flipHorizontal(1);
     ssd1306_setFixedFont(ssd1306xled_font6x8);
-    ssd1306_clearScreen();
-    ssd1306_printFixed(
-        30,
-        8,
-        "ThermoLOG",
-        EFontStyle::STYLE_NORMAL
-    );
-    ssd1306_setCursor(0, 26);
-
+    drawSplash();
+    
     encoder.init
     (
         Config::ENCODER_PORT,
@@ -63,17 +108,6 @@ void System::startDevices()
         &rtcBuffer.min,
         &rtcBuffer.sec
     );
-
-    delayMs(1000);
-    dhtSampleResult = dht11.read(dhtBuffer);
-
-    activeScreen = SCREEN::SENSORS;
-    m_updateScreen = true;
-
-    //TODO: Read from saved config at SD Card
-    fahrenheit = false;
-
-    ssd1306_clearScreen();
 }
 
 void System::startPeripherals()
@@ -96,24 +130,15 @@ void System::startPeripherals()
     timer2.activateCompareAInterrupt();
 }
 
-void System::sdRoutine()
-{
-    if (tickRequested)
-        SdCard::tick10ms();
-}
-
 void System::checkFlags()
 {
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE)
     {
-        sampleRequested = m_fRequestSample;
-        m_fRequestSample = false;
+        sampleRequested = fRequestSample;
+        fRequestSample = false;
 
-        rtcRequested = m_fRequestRTC;
-        m_fRequestRTC = false;
-
-        tickRequested = m_fRequestSdTick;
-        m_fRequestSdTick = false;
+        rtcRequested = fRequestRTC;
+        fRequestRTC = false;
     }
 };
 
@@ -125,7 +150,7 @@ void System::sampleRoutine()
             dhtSampleResult = dht11.read(dhtBuffer);
 
         if (activeScreen == SCREEN::SENSORS)
-            m_updateScreen = true;
+            updateScreen = true;
     }
 }
 
@@ -141,7 +166,7 @@ void System::rtcRoutine()
         );
 
         if (activeScreen == SCREEN::SENSORS)
-            m_updateScreen = true;
+            updateScreen = true;
     }
 }
 
@@ -155,7 +180,7 @@ void System::inputRoutine()
         {
             activeScreen = SCREEN::CONFIG;
             ssd1306_clearScreen();
-            m_updateScreen = true;
+            updateScreen = true;
         }
 
         return;
@@ -166,16 +191,17 @@ void System::inputRoutine()
     {
         if(action.rotAction != Encoder::RotEvent::NONE)
         {
-            configUnitSelected = !configUnitSelected;
-            m_updateScreen = true;
+            unitSelected = !unitSelected;
+            updateScreen = true;
             return;
         }
 
         if(action.clicked)
         {
-            if(configUnitSelected)
+            if(unitSelected)
             {
                 fahrenheit = !fahrenheit;
+                writeCfg();
             }
             else
             {
@@ -183,32 +209,188 @@ void System::inputRoutine()
                 ssd1306_clearScreen();
             }
 
-            m_updateScreen = true;
+            updateScreen = true;
         }
         return;
     }
 
 }
 
-void System::run()
+void System::loadCSV()
 {
-    while (1)
+    if(sdRunning == false)
+        return;
+
+    FIL csv;
+    sdResult = SdCard::openFile(csv, "0:/data.csv", FA_READ | FA_OPEN_EXISTING);
+    if(sdResult == FRESULT::FR_NO_FILE)
     {
-        checkFlags();
-
-        sdRoutine();
-        sampleRoutine();
-        inputRoutine();
-        rtcRoutine();
-
-        drawScreen();
+        if(SdCard::openFile(csv, "0:/data.csv", FA_WRITE | FA_CREATE_NEW) == FR_OK)
+        {
+            const char* buffer = "data,hora,temperatura,unidade,humidade,unidade\n";
+            UINT bytesWritten;
+            SdCard::writeFile(csv, buffer, static_cast<UINT>(strlen(buffer)), bytesWritten);
+            SdCard::closeFile(csv);
+        }
     }
-}
+
+};
+
+void System::loadCfg()
+{
+    // -------------------- MONTAGEM DO DISCO --------------------
+    sdResult = SdCard::mount();
+    sdRunning = sdResult == FRESULT::FR_OK;
+
+    if(sdRunning == false)
+        return;
+
+    FIL cfg;
+    // -------------------- CONFIG PADRÃO     --------------------
+    sdResult = SdCard::openFile(cfg, "0:/cfg.cfg", FA_READ | FA_OPEN_EXISTING);
+    if(sdResult == FRESULT::FR_NO_FILE)
+    {
+        if(SdCard::openFile(cfg, "0:/cfg.cfg", FA_WRITE | FA_CREATE_NEW) == FR_OK)
+        {
+            char buffer[2];
+            buffer[0] = fahrenheit ? char(1) : char(0);
+            buffer[1] = '\n';
+
+            UINT bytesWritten;
+            SdCard::writeFile(cfg, buffer, static_cast<UINT>(strlen(buffer)), bytesWritten);
+            SdCard::closeFile(cfg);
+        }
+    }
+
+    // -------------------- LEITURA DA CONFIG --------------------
+    sdResult = SdCard::openFile(cfg, "0:/cfg.cfg", FA_READ | FA_OPEN_ALWAYS);
+    if(sdResult != FRESULT::FR_OK)
+        return;
+
+    char buffer[2];
+    UINT readBytes;
+    
+    sdResult = SdCard::readFile(cfg, buffer, sizeof(buffer), readBytes);
+    if(sdResult != FRESULT::FR_OK)
+        return;
+
+    fahrenheit = static_cast<uint8_t>(buffer[0]);
+    sdResult = SdCard::closeFile(cfg);
+};
+
+void System::writeCfg()
+{
+    if(sdRunning == false)
+        return;
+    
+    FIL cfg;
+
+    sdResult = SdCard::openFile(cfg, "0:/cfg.cfg", FA_WRITE | FA_CREATE_ALWAYS);
+    if(sdResult != FRESULT::FR_OK)
+        return;
+
+    char buffer[2];
+    UINT writtenBytes;
+
+    buffer[0] = static_cast<uint8_t>(fahrenheit);
+    buffer[1] = '\n';
+    
+    sdResult = SdCard::writeFile(cfg, buffer, sizeof(buffer), writtenBytes);
+    if(sdResult != FRESULT::FR_OK)
+        return;
+
+    sdResult = SdCard::closeFile(cfg);
+};
+
+void System::writeSample(const char *sampleBuffer)
+{
+    if(sdRunning == false)
+        return;
+
+    char buffer[40];
+    RTCData data{2026, 1, 1, 0, 0, 0};
+
+    if (rtcRunning)
+    {
+        rtc.getDate(&data.ano, &data.mes, &data.dia);
+        rtc.getTime(&data.hora, &data.min, &data.sec);
+    }
+
+    snprintf(
+        buffer, 
+        sizeof(buffer), 
+        "%u-%02u-%02u,%02u:%02u:%02u,%s\n", 
+        data.ano, 
+        data.mes, 
+        data.dia, 
+        data.hora, 
+        data.min, 
+        data.sec,
+        sampleBuffer
+    );
+
+    FIL csv;
+
+    sdResult = SdCard::openFile(csv, "0:/data.csv", FA_WRITE | FA_OPEN_APPEND);
+    if(sdResult != FRESULT::FR_OK)
+        return;
+
+    UINT writtenBytes;
+
+    sdResult = SdCard::writeFile(csv, buffer, static_cast<UINT>(strlen(buffer)), writtenBytes);
+    if(sdResult != FRESULT::FR_OK)
+        return;
+
+    sdResult = SdCard::closeFile(csv);
+};
+
+void System::writeLog(const char *logData)
+{
+    if(sdRunning == false)
+        return;
+
+    char buffer[50];
+    RTCData data{2026, 1, 1, 0, 0, 0};
+
+    if (rtcRunning)
+    {
+        rtc.getDate(&data.ano, &data.mes, &data.dia);
+        rtc.getTime(&data.hora, &data.min, &data.sec);
+    }
+
+    snprintf(
+        buffer, 
+        sizeof(buffer), 
+        "%u-%02u-%02u %02u:%02u:%02u > %s\n", 
+        data.ano, 
+        data.mes, 
+        data.dia, 
+        data.hora, 
+        data.min, 
+        data.sec,
+        logData
+    );
+
+    FIL log;
+
+    sdResult = SdCard::openFile(log, "0:/lts_log.txt", FA_WRITE | FA_OPEN_APPEND);
+    if(sdResult != FRESULT::FR_OK)
+        return;
+
+    UINT writtenBytes;
+
+    sdResult = SdCard::writeFile(log, buffer, static_cast<UINT>(strlen(buffer)), writtenBytes);
+    if(sdResult != FRESULT::FR_OK)
+        return;
+
+    sdResult = SdCard::closeFile(log);
+};
+
 void System::drawScreen()
 {
-    if (m_updateScreen)
+    if (updateScreen)
     {
-        m_updateScreen = false;
+        updateScreen = false;
 
         if (activeScreen == SCREEN::SENSORS)
             drawSensors();
@@ -216,6 +398,17 @@ void System::drawScreen()
             drawConfig();
     }
 }
+
+void System::drawSplash()
+{     
+    ssd1306_clearScreen();
+    ssd1306_printFixed(
+        30,
+        8,
+        "ThermoLOG",
+        EFontStyle::STYLE_NORMAL
+    );
+};
 
 void System::drawSensors()
 {
@@ -225,13 +418,16 @@ void System::drawSensors()
         "ThermoLOG",
         EFontStyle::STYLE_NORMAL
     );
-
+    
     if (dhtSampleResult == DHT11::Result::OK)
     {
+        char sampleBuffer[30];
+        uint16_t temperature = 0;
+
         if(fahrenheit)
         {
-            const uint16_t celsiusTenths = dhtBuffer.temperature * 10U + dhtBuffer.temperatureDecimal;
-            const uint16_t temperature =  (celsiusTenths * 9U + 2U) / 5U + 320U;
+            uint16_t celsiusTenths = dhtBuffer.temperature * 10U + dhtBuffer.temperatureDecimal;
+            temperature = (celsiusTenths * 9U + 2U) / 5U + 320U;
 
             snprintf_P(
                 displayBuffer, 
@@ -240,7 +436,8 @@ void System::drawSensors()
                 temperature / 10U, 
                 temperature % 10U
             );
-        }else
+        }
+        else
         {
             snprintf_P(
                 displayBuffer, 
@@ -259,14 +456,22 @@ void System::drawSensors()
             dhtBuffer.humidity
         );
         ssd1306_printFixed(70, 24, displayBuffer, STYLE_NORMAL);
-    }
 
-    //TODO: Remover check de initResult toda hora, se falhar ao iniciar devemos cancelar a rotina do dht.
-    if(dhtInitResult != DHT11::Result::OK || dhtSampleResult != DHT11::Result::OK)
+        snprintf(
+            sampleBuffer,
+            sizeof(sampleBuffer),
+            "%u.%u,%s,%u.%u,%%",
+            fahrenheit ? temperature / 10U : dhtBuffer.temperature, 
+            fahrenheit ? temperature % 10U : dhtBuffer.temperatureDecimal,
+            fahrenheit ? "°F" : "°C",
+            dhtBuffer.humidity,
+            dhtBuffer.humidityDecimal
+        );
+        writeSample(sampleBuffer);
+    }
+    else
     {
-        ssd1306_setCursor(0, 24);
-        ssd1306_print("DHT: ");
-        ssd1306_print(DHT11::ResultString(dhtInitResult != DHT11::Result::OK ? dhtInitResult : dhtSampleResult));   
+        raiseError();
     }
 
     if (rtcTimeValid)
@@ -281,12 +486,6 @@ void System::drawSensors()
         );
         ssd1306_printFixed(30, 38, displayBuffer, STYLE_NORMAL);
     }
-    else
-    {
-        ssd1306_printFixed(0, 38, "RTC sem leitura", STYLE_NORMAL);
-    }
-
-
 }
 
 void System::drawConfig()
@@ -297,11 +496,11 @@ void System::drawConfig()
         displayBuffer, 
         sizeof(displayBuffer), 
         PSTR("%c Unidade: *%c"),
-        configUnitSelected ? '>' : ' ',
+        unitSelected ? '>' : ' ',
         fahrenheit ? 'F' : 'C'
     );
     ssd1306_printFixed(0, 10, displayBuffer, STYLE_NORMAL);
-    ssd1306_printFixed(0, 20, configUnitSelected ? "  Voltar" : "> Voltar", STYLE_NORMAL);
+    ssd1306_printFixed(0, 20, unitSelected ? "  Voltar" : "> Voltar", STYLE_NORMAL);
     ssd1306_printFixed(0, 30, "Gire para selecionar", STYLE_NORMAL);
     ssd1306_printFixed(0, 38, "Clique para confirmar", STYLE_NORMAL);
 }
@@ -324,10 +523,15 @@ void timer0CompareACallback()
 
 void timer2CompareACallback()
 {
-    System::getInstance().requestSdTick();
+    SdCard::tick10ms();
 }
 
 void pcint0InterruptCallback()
 {
     System::getInstance().updateEncoder();
 }
+
+extern "C" DWORD get_fattime(void)
+{
+    return System::getInstance().fatTimestamp();
+};
