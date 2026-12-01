@@ -33,10 +33,6 @@ USER_FLAGS_C							?= -Wno-switch
 USER_FLAGS_CPP							?= -Wno-switch
 USER_LIBS								?=
 include port.mk
-SSD1306_DIR := lib/ssd1306
-
-USER_LIBS += ssd1306
-LIBRARY_PATH += -L$(SSD1306_DIR)/bld
 
 # ==============================================================================
 # Function definitions
@@ -113,7 +109,7 @@ INCLUDES_ASM		:= $(addprefix -I, $(HEADERS_ASM))
 INCLUDES_H			:= $(addprefix -I, $(HEADERS_H))
 INCLUDES_HPP		:= $(addprefix -I, $(HEADERS_HPP))
 INCLUDES_HXX		:= $(sort $(INCLUDES_HPP) $(INCLUDES_H))
-INCLUDES_HXX 		+= -I$(SSD1306_DIR)/src -Ilib/fatFs
+INCLUDES_HXX 		+= -Ilib/fatFs
 INCLUDES_ALL		:= $(sort $(INCLUDES_ASM) $(INCLUDES_HXX))
 
 ifneq ($(USER_DEFINES_ASM),)

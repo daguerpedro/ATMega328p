@@ -1,10 +1,12 @@
 #pragma once
 
 #include <ff.h>
+#include <avr/pgmspace.h>
 
 #include "drivers/ds1302.hpp"
 #include "drivers/encoder.hpp"
 #include "drivers/dht11.hpp"
+#include "drivers/SSD1306.hpp"
 
 class System
 {
@@ -41,8 +43,7 @@ private:
     void loadCfg();
 
     void writeCfg();
-    void writeLog(const char *buffer);
-    void writeSample(const char *sampleBuffer);
+    void writeRecord(const char *logMessage, unsigned degrees = 0, unsigned decimals = 0);
 
     void checkFlags();
 
@@ -64,6 +65,7 @@ private:
     Ds1302          rtc;
     DHT11           dht11;
     Encoder         encoder;
+    SSD1306         display;
 
     FRESULT         sdResult;
     DHT11::Result   dhtInitResult   = DHT11::Result::NotInitialized;
@@ -71,7 +73,6 @@ private:
 
     RTCData         rtcBuffer{ 2026, 1, 1, 0, 0, 0 };
     DHT11::Data     dhtBuffer{};
-    char            displayBuffer[64]{};
 
     volatile bool   fRequestRTC     = false;
     volatile bool   fRequestSample  = false;

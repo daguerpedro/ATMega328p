@@ -8,10 +8,38 @@
 #include "funsape/peripheral/timer1.hpp"
 #include "funsape/peripheral/timer2.hpp"
 
-#include <ssd1306.h>
-#include <ssd1306_fonts.h>
 #include <stdio.h>
 #include <util/atomic.h>
+
+namespace
+{
+    const char cfgPath[] PROGMEM = "0:/cfg.cfg";
+    const char csvPath[] PROGMEM = "0:/data.csv";
+    const char logPath[] PROGMEM = "0:/lts_log.txt";
+    const char csvHeader[] PROGMEM = "data,hora,temperatura,unidade,humidade,unidade\n";
+    const char title[] PROGMEM = "ThermoLOG";
+    constexpr size_t logMessageSize = sizeof("Clique para confirmar");
+
+    FRESULT openFile_P(FIL &file, PGM_P path, BYTE mode)
+    {
+        char pathBuffer[sizeof(logPath)];
+        strcpy_P(pathBuffer, path);
+        return SdCard::openFile(file, pathBuffer, mode);
+    }
+
+    FRESULT finishFile(FIL &file, FRESULT result)
+    {
+        const FRESULT closeResult = SdCard::closeFile(file);
+        return result == FR_OK ? closeResult : result;
+    }
+
+    FRESULT writeBytes(FIL &file, const void *data, UINT size)
+    {
+        UINT written;
+        const FRESULT result = SdCard::writeFile(file, data, size, written);
+        return result == FR_OK && written != size ? FR_DENIED : result;
+    }
+}
 
 void System::run()
 {
@@ -37,46 +65,41 @@ void System::run()
 
 void System::raiseError()
 {
+    char logMessage[logMessageSize];
     if(sdResult != FRESULT::FR_OK)
     {
-        snprintf(displayBuffer, sizeof(displayBuffer), "SD: %s", SdCard::ResultString(sdResult));
-        ssd1306_printFixed(0, 0, displayBuffer, EFontStyle::STYLE_NORMAL);
+        snprintf_P(logMessage, sizeof(logMessage), PSTR("SD: %S"), SdCard::ResultString_P(sdResult));
+        display.print(0, 0, logMessage);
         
-        writeLog(displayBuffer);
+        writeRecord(logMessage);
     }
 
     if(dhtSampleResult != DHT11::Result::OK)
     {
-        snprintf(displayBuffer, sizeof(displayBuffer), "DHT: %s", DHT11::ResultString(dhtSampleResult));
-        ssd1306_printFixed(0, 24, displayBuffer, EFontStyle::STYLE_NORMAL); 
+        snprintf_P(logMessage, sizeof(logMessage), PSTR("DHT: %S"), DHT11::ResultString_P(dhtSampleResult));
+        display.print(0, 24, logMessage);
 
-        writeLog(displayBuffer);
+        writeRecord(logMessage);
     }
 
     if(rtcRunning == false)
     {
-        writeLog("RTC Não iniiado");
+        strcpy_P(logMessage, PSTR("RTC Não iniiado"));
+        writeRecord(logMessage);
     }
 
     if(rtcTimeValid == false)
     {
-        ssd1306_printFixed(0, 38, "RTC sem leitura", STYLE_NORMAL);
-        writeLog("RTC Sem leitura");
+        display.print_P(0, 40, PSTR("RTC sem leitura"));
+        strcpy_P(logMessage, PSTR("RTC Sem leitura"));
+        writeRecord(logMessage);
     }
 }
 
 void System::startDevices()
 {
-    ssd1306_128x64_i2c_initEx
-    (
-        -1,
-        -1,
-        Config::OLED_ADDRESS
-    );
-    ssd1306_flipVertical(1);
-    ssd1306_flipHorizontal(1);
-    ssd1306_setFixedFont(ssd1306xled_font6x8);
-    drawSplash();
+    if (display.init(Config::OLED_ADDRESS, true))
+        drawSplash();
     
     encoder.init
     (
@@ -179,14 +202,13 @@ void System::inputRoutine()
         if(action.clicked)
         {
             activeScreen = SCREEN::CONFIG;
-            ssd1306_clearScreen();
+            display.clearDisplay();
             updateScreen = true;
         }
 
         return;
     }
 
-    //TODO: salvar em sd
     if(activeScreen == SCREEN::CONFIG)
     {
         if(action.rotAction != Encoder::RotEvent::NONE)
@@ -206,7 +228,7 @@ void System::inputRoutine()
             else
             {
                 activeScreen = SCREEN::SENSORS;
-                ssd1306_clearScreen();
+                display.clearDisplay();
             }
 
             updateScreen = true;
@@ -222,169 +244,109 @@ void System::loadCSV()
         return;
 
     FIL csv;
-    sdResult = SdCard::openFile(csv, "0:/data.csv", FA_READ | FA_OPEN_EXISTING);
-    if(sdResult == FRESULT::FR_NO_FILE)
+    sdResult = openFile_P(csv, csvPath, FA_WRITE | FA_OPEN_APPEND);
+    if (sdResult != FR_OK)
+        return;
+
+    if (f_size(&csv) == 0)
     {
-        if(SdCard::openFile(csv, "0:/data.csv", FA_WRITE | FA_CREATE_NEW) == FR_OK)
-        {
-            const char* buffer = "data,hora,temperatura,unidade,humidade,unidade\n";
-            UINT bytesWritten;
-            SdCard::writeFile(csv, buffer, static_cast<UINT>(strlen(buffer)), bytesWritten);
-            SdCard::closeFile(csv);
-        }
+        char header[sizeof(csvHeader) - 1];
+        memcpy_P(header, csvHeader, sizeof(header));
+        sdResult = writeBytes(csv, header, sizeof(header));
     }
 
-};
+    sdResult = finishFile(csv, sdResult);
+}
 
 void System::loadCfg()
 {
     // -------------------- MONTAGEM DO DISCO --------------------
     sdResult = SdCard::mount();
-    sdRunning = sdResult == FRESULT::FR_OK;
+    sdRunning = sdResult == FR_OK;
 
-    if(sdRunning == false)
+    if (!sdRunning)
         return;
 
     FIL cfg;
     // -------------------- CONFIG PADRÃO     --------------------
-    sdResult = SdCard::openFile(cfg, "0:/cfg.cfg", FA_READ | FA_OPEN_EXISTING);
-    if(sdResult == FRESULT::FR_NO_FILE)
+    sdResult = openFile_P(cfg, cfgPath, FA_READ | FA_OPEN_EXISTING);
+    if (sdResult == FR_NO_FILE)
     {
-        if(SdCard::openFile(cfg, "0:/cfg.cfg", FA_WRITE | FA_CREATE_NEW) == FR_OK)
-        {
-            char buffer[2];
-            buffer[0] = fahrenheit ? char(1) : char(0);
-            buffer[1] = '\n';
-
-            UINT bytesWritten;
-            SdCard::writeFile(cfg, buffer, static_cast<UINT>(strlen(buffer)), bytesWritten);
-            SdCard::closeFile(cfg);
-        }
+        writeCfg();
+        return;
     }
+    if (sdResult != FR_OK)
+        return;
 
     // -------------------- LEITURA DA CONFIG --------------------
-    sdResult = SdCard::openFile(cfg, "0:/cfg.cfg", FA_READ | FA_OPEN_ALWAYS);
-    if(sdResult != FRESULT::FR_OK)
-        return;
-
-    char buffer[2];
+    uint8_t unit;
     UINT readBytes;
-    
-    sdResult = SdCard::readFile(cfg, buffer, sizeof(buffer), readBytes);
-    if(sdResult != FRESULT::FR_OK)
+    sdResult = SdCard::readFile(cfg, &unit, sizeof(unit), readBytes);
+    sdResult = finishFile(cfg, sdResult);
+    if (sdResult != FR_OK)
         return;
 
-    fahrenheit = static_cast<uint8_t>(buffer[0]);
-    sdResult = SdCard::closeFile(cfg);
-};
+    if (readBytes == sizeof(unit) && unit <= 1)
+        fahrenheit = unit == 1;
+    else
+        writeCfg();
+}
 
 void System::writeCfg()
 {
-    if(sdRunning == false)
+    if (!sdRunning)
         return;
-    
+
     FIL cfg;
-
-    sdResult = SdCard::openFile(cfg, "0:/cfg.cfg", FA_WRITE | FA_CREATE_ALWAYS);
-    if(sdResult != FRESULT::FR_OK)
+    sdResult = openFile_P(cfg, cfgPath, FA_WRITE | FA_CREATE_ALWAYS);
+    if (sdResult != FR_OK)
         return;
 
-    char buffer[2];
-    UINT writtenBytes;
+    const uint8_t buffer[] = {static_cast<uint8_t>(fahrenheit), '\n'};
+    sdResult = finishFile(cfg, writeBytes(cfg, buffer, sizeof(buffer)));
+}
 
-    buffer[0] = static_cast<uint8_t>(fahrenheit);
-    buffer[1] = '\n';
-    
-    sdResult = SdCard::writeFile(cfg, buffer, sizeof(buffer), writtenBytes);
-    if(sdResult != FRESULT::FR_OK)
-        return;
-
-    sdResult = SdCard::closeFile(cfg);
-};
-
-void System::writeSample(const char *sampleBuffer)
+void System::writeRecord(const char *logMessage, unsigned degrees, unsigned decimals)
 {
-    if(sdRunning == false)
+    if (!sdRunning)
         return;
 
-    char buffer[40];
     RTCData data{2026, 1, 1, 0, 0, 0};
-
     if (rtcRunning)
     {
         rtc.getDate(&data.ano, &data.mes, &data.dia);
         rtc.getTime(&data.hora, &data.min, &data.sec);
     }
 
-    snprintf(
-        buffer, 
-        sizeof(buffer), 
-        "%u-%02u-%02u,%02u:%02u:%02u,%s\n", 
-        data.ano, 
-        data.mes, 
-        data.dia, 
-        data.hora, 
-        data.min, 
-        data.sec,
-        sampleBuffer
-    );
-
-    FIL csv;
-
-    sdResult = SdCard::openFile(csv, "0:/data.csv", FA_WRITE | FA_OPEN_APPEND);
-    if(sdResult != FRESULT::FR_OK)
-        return;
-
-    UINT writtenBytes;
-
-    sdResult = SdCard::writeFile(csv, buffer, static_cast<UINT>(strlen(buffer)), writtenBytes);
-    if(sdResult != FRESULT::FR_OK)
-        return;
-
-    sdResult = SdCard::closeFile(csv);
-};
-
-void System::writeLog(const char *logData)
-{
-    if(sdRunning == false)
-        return;
-
-    char buffer[50];
-    RTCData data{2026, 1, 1, 0, 0, 0};
-
-    if (rtcRunning)
+    char buffer[sizeof("2026-01-01 00:00:00 > ") + logMessageSize];
+    int length;
+    if (logMessage)
     {
-        rtc.getDate(&data.ano, &data.mes, &data.dia);
-        rtc.getTime(&data.hora, &data.min, &data.sec);
+        length = snprintf_P(
+            buffer, sizeof(buffer), PSTR("%u-%02u-%02u %02u:%02u:%02u > %s\n"),
+            data.ano, data.mes, data.dia, data.hora, data.min, data.sec, logMessage
+        );
+    }
+    else
+    {
+        length = snprintf_P(
+            buffer, sizeof(buffer), PSTR("%u-%02u-%02u,%02u:%02u:%02u,%u.%u,°%c,%u.%u,%%\n"),
+            data.ano, data.mes, data.dia, data.hora, data.min, data.sec,
+            degrees, decimals, fahrenheit ? 'F' : 'C', dhtBuffer.humidity, dhtBuffer.humidityDecimal
+        );
     }
 
-    snprintf(
-        buffer, 
-        sizeof(buffer), 
-        "%u-%02u-%02u %02u:%02u:%02u > %s\n", 
-        data.ano, 
-        data.mes, 
-        data.dia, 
-        data.hora, 
-        data.min, 
-        data.sec,
-        logData
-    );
-
-    FIL log;
-
-    sdResult = SdCard::openFile(log, "0:/lts_log.txt", FA_WRITE | FA_OPEN_APPEND);
-    if(sdResult != FRESULT::FR_OK)
+    if (length < 0 || static_cast<size_t>(length) >= sizeof(buffer))
+    {
+        sdResult = FR_INT_ERR;
         return;
+    }
 
-    UINT writtenBytes;
-
-    sdResult = SdCard::writeFile(log, buffer, static_cast<UINT>(strlen(buffer)), writtenBytes);
-    if(sdResult != FRESULT::FR_OK)
-        return;
-
-    sdResult = SdCard::closeFile(log);
-};
+    FIL file;
+    sdResult = openFile_P(file, logMessage ? logPath : csvPath, FA_WRITE | FA_OPEN_APPEND);
+    if (sdResult == FR_OK)
+        sdResult = finishFile(file, writeBytes(file, buffer, static_cast<UINT>(length)));
+}
 
 void System::drawScreen()
 {
@@ -400,74 +362,35 @@ void System::drawScreen()
 }
 
 void System::drawSplash()
-{     
-    ssd1306_clearScreen();
-    ssd1306_printFixed(
-        30,
-        8,
-        "ThermoLOG",
-        EFontStyle::STYLE_NORMAL
-    );
-};
+{
+    display.clearDisplay();
+    display.print_P(30, 8, title);
+}
 
 void System::drawSensors()
 {
-    ssd1306_printFixed(
-        30,
-        8,
-        "ThermoLOG",
-        EFontStyle::STYLE_NORMAL
-    );
-    
+    display.print_P(30, 8, title);
+
     if (dhtSampleResult == DHT11::Result::OK)
     {
-        char sampleBuffer[30];
-        uint16_t temperature = 0;
+        unsigned degrees = dhtBuffer.temperature;
+        unsigned decimals = dhtBuffer.temperatureDecimal;
 
-        if(fahrenheit)
+        if (fahrenheit)
         {
-            uint16_t celsiusTenths = dhtBuffer.temperature * 10U + dhtBuffer.temperatureDecimal;
-            temperature = (celsiusTenths * 9U + 2U) / 5U + 320U;
-
-            snprintf_P(
-                displayBuffer, 
-                sizeof(displayBuffer), 
-                PSTR("%u.%u*F"),
-                temperature / 10U, 
-                temperature % 10U
-            );
+            const unsigned celsiusTenths = degrees * 10U + decimals;
+            const unsigned temperature = (celsiusTenths * 9U + 2U) / 5U + 320U;
+            degrees = temperature / 10U;
+            decimals = temperature % 10U;
         }
-        else
-        {
-            snprintf_P(
-                displayBuffer, 
-                sizeof(displayBuffer), 
-                PSTR("%u.%u*C"),
-                dhtBuffer.temperature, 
-                dhtBuffer.temperatureDecimal
-            );
-        }
-        ssd1306_printFixed(27, 24, displayBuffer, STYLE_NORMAL);
 
-        snprintf_P(
-            displayBuffer, 
-            sizeof(displayBuffer), 
-            PSTR("%u%%"),
-            dhtBuffer.humidity
+        display.print_P(
+            27, 24, PSTR("%u.%u*%c  "),
+            degrees, decimals, fahrenheit ? 'F' : 'C'
         );
-        ssd1306_printFixed(70, 24, displayBuffer, STYLE_NORMAL);
+        display.print_P(70, 24, PSTR("%u%%  "), static_cast<unsigned>(dhtBuffer.humidity));
 
-        snprintf(
-            sampleBuffer,
-            sizeof(sampleBuffer),
-            "%u.%u,%s,%u.%u,%%",
-            fahrenheit ? temperature / 10U : dhtBuffer.temperature, 
-            fahrenheit ? temperature % 10U : dhtBuffer.temperatureDecimal,
-            fahrenheit ? "°F" : "°C",
-            dhtBuffer.humidity,
-            dhtBuffer.humidityDecimal
-        );
-        writeSample(sampleBuffer);
+        writeRecord(nullptr, degrees, decimals);
     }
     else
     {
@@ -476,33 +399,29 @@ void System::drawSensors()
 
     if (rtcTimeValid)
     {
-        snprintf_P(
-            displayBuffer,
-            sizeof(displayBuffer),
+        display.print_P(
+            30, 32,
             PSTR("%02u:%02u:%02u"),
-            rtcBuffer.hora, 
-            rtcBuffer.min,
-            rtcBuffer.sec
+            static_cast<unsigned>(rtcBuffer.hora),
+            static_cast<unsigned>(rtcBuffer.min),
+            static_cast<unsigned>(rtcBuffer.sec)
         );
-        ssd1306_printFixed(30, 38, displayBuffer, STYLE_NORMAL);
     }
 }
 
 void System::drawConfig()
 {
-    ssd1306_printFixed(0, 0, "Configuracao", STYLE_NORMAL);
+    display.print_P(0, 0, PSTR("Configuracao"));
 
-    snprintf_P(
-        displayBuffer, 
-        sizeof(displayBuffer), 
+    display.print_P(
+        0, 8,
         PSTR("%c Unidade: *%c"),
         unitSelected ? '>' : ' ',
         fahrenheit ? 'F' : 'C'
     );
-    ssd1306_printFixed(0, 10, displayBuffer, STYLE_NORMAL);
-    ssd1306_printFixed(0, 20, unitSelected ? "  Voltar" : "> Voltar", STYLE_NORMAL);
-    ssd1306_printFixed(0, 30, "Gire para selecionar", STYLE_NORMAL);
-    ssd1306_printFixed(0, 38, "Clique para confirmar", STYLE_NORMAL);
+    display.print_P(0, 16, unitSelected ? PSTR("  Voltar") : PSTR("> Voltar"));
+    display.print_P(0, 24, PSTR("Gire para selecionar"));
+    display.print_P(0, 32, PSTR("Clique para confirmar"));
 }
 
 void timer1CompareBCallback()

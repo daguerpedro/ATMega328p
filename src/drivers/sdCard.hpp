@@ -1,5 +1,6 @@
 #pragma once
 
+#include <avr/pgmspace.h>
 #include <ff.h>
 
 class SdCard
@@ -8,31 +9,31 @@ public:
     static FRESULT mount();
     static void tick10ms();
 
-    static const char *ResultString(FRESULT res)
+    static PGM_P ResultString_P(FRESULT res)
     {
         switch (res)
         {
-            case FR_OK: return "OK";
-            case FR_DISK_ERR: return "Disk error";
-            case FR_INT_ERR: return "Internal error";
-            case FR_NOT_READY: return "Not ready";
-            case FR_NO_FILE: return "No file";
-            case FR_NO_PATH: return "No path";
-            case FR_INVALID_NAME: return "Bad name";
-            case FR_DENIED: return "Denied";
-            case FR_EXIST: return "Exists";
-            case FR_INVALID_OBJECT: return "Bad object";
-            case FR_WRITE_PROTECTED: return "Write locked";
-            case FR_INVALID_DRIVE: return "Bad drive";
-            case FR_NOT_ENABLED: return "Not mounted";
-            case FR_NO_FILESYSTEM: return "No FAT";
-            case FR_MKFS_ABORTED: return "Format aborted";
-            case FR_TIMEOUT: return "Timeout";
-            case FR_LOCKED: return "Locked";
-            case FR_NOT_ENOUGH_CORE: return "No memory";
-            case FR_TOO_MANY_OPEN_FILES: return "Too many files";
-            case FR_INVALID_PARAMETER: return "Bad param";
-            default: return "Unknown";
+            case FR_OK: return PSTR("OK");
+            case FR_DISK_ERR: return PSTR("Disk error");
+            case FR_INT_ERR: return PSTR("Internal error");
+            case FR_NOT_READY: return PSTR("Not ready");
+            case FR_NO_FILE: return PSTR("No file");
+            case FR_NO_PATH: return PSTR("No path");
+            case FR_INVALID_NAME: return PSTR("Bad name");
+            case FR_DENIED: return PSTR("Denied");
+            case FR_EXIST: return PSTR("Exists");
+            case FR_INVALID_OBJECT: return PSTR("Bad object");
+            case FR_WRITE_PROTECTED: return PSTR("Write locked");
+            case FR_INVALID_DRIVE: return PSTR("Bad drive");
+            case FR_NOT_ENABLED: return PSTR("Not mounted");
+            case FR_NO_FILESYSTEM: return PSTR("No FAT");
+            case FR_MKFS_ABORTED: return PSTR("Format aborted");
+            case FR_TIMEOUT: return PSTR("Timeout");
+            case FR_LOCKED: return PSTR("Locked");
+            case FR_NOT_ENOUGH_CORE: return PSTR("No memory");
+            case FR_TOO_MANY_OPEN_FILES: return PSTR("Too many files");
+            case FR_INVALID_PARAMETER: return PSTR("Bad param");
+            default: return PSTR("Unknown");
         }
     }
 

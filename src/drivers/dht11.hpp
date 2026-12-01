@@ -1,6 +1,7 @@
 
 #pragma once
 
+#include <avr/pgmspace.h>
 #include "../funsape/peripheral/gpioPin.hpp"
 
 #include <stdint.h>
@@ -26,19 +27,19 @@ public:
         ChecksumError
     };
 
-    static const char *ResultString(Result res)
+    static PGM_P ResultString_P(Result res)
     {
         switch (res)
         {
-            case Result::OK:                return "OK";
-            case Result::Invalid:           return "Invalid";
-            case Result::NotInitialized:    return "Not initialized";
-            case Result::NoResponse:        return "No response";
-            case Result::TimeOut:           return "Timeout";
-            case Result::ChecksumError:     return "Checksum error";
+            case Result::OK:                return PSTR("OK");
+            case Result::Invalid:           return PSTR("Invalid");
+            case Result::NotInitialized:    return PSTR("Not initialized");
+            case Result::NoResponse:        return PSTR("No response");
+            case Result::TimeOut:           return PSTR("Timeout");
+            case Result::ChecksumError:     return PSTR("Checksum error");
         }
 
-        return "Unknown";
+        return PSTR("Unknown");
     }
 
     struct Data
