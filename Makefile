@@ -15,7 +15,7 @@ BUILD_DIR								?= build
 BUILD_NAME								?= application
 COMPILE_C_AS_CPP						?= 1
 COMPILER_DEBUG							?= 0
-COMPILER_OPT							?= -Og
+COMPILER_OPT							?= -Os
 COMPILER_PATH							?=
 COMPILER_STD_C							?= c11
 COMPILER_STD_CPP						?= c++17
@@ -264,8 +264,6 @@ vpath %.asm $(sort $(dir $(SOURCES_ASM)))
 
 $(BUILD_DIR)/%.o: %.c Makefile | $(BUILD_DIR)
 	$(CC) -c $(FLAGS_C) -Wa,-a,-ad,-alms=$(BUILD_DIR)/$(notdir $(<:.c=.lst)) $< -o $@
-
-$(BUILD_DIR)/ff.o: private FLAGS_CPP += -include src/drivers/fatFsConfig.hpp
 
 $(BUILD_DIR)/%.o: %.cpp Makefile | $(BUILD_DIR)
 	$(CCPP) -c $(FLAGS_CPP) -Wa,-a,-ad,-alms=$(BUILD_DIR)/$(notdir $(<:.cpp=.lst)) $< -o $@

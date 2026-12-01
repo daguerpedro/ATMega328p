@@ -32,15 +32,6 @@ FRESULT SdCard::mount()
     return result;
 }
 
-FRESULT SdCard::unmount()
-{
-    const FRESULT result = f_unmount("0:");
-    if (result == FR_OK)
-        mounted = false;
-
-    return result;
-}
-
 void SdCard::tick10ms()
 {
     disk_timerproc();
