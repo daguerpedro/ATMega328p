@@ -1,8 +1,8 @@
 # ThermoLog
 
-**Termo-higrômetro digital com registro de dados ambientais.**
-
-Projeto final da disciplina de Microcontroladores I do Instituto Federal de Santa Catarina (IFSC) — Campus Florianópolis, desenvolvido durante o semestre 2026/2.
+**Termo-higrômetro digital com registro de dados.**  
+[Acesse a documentação do ThermoLog][docs]  
+Projeto final da disciplina de Microcontroladores I do Instituto Federal de Santa Catarina (IFSC) — Campus Florianópolis, desenvolvido durante o semestre 2026/2.  
 
 ## Sobre o projeto
 
@@ -41,3 +41,5 @@ O firmware é desenvolvido em C++ para a arquitetura AVR de 8 bits, utilizando u
 - [FatFs](https://elm-chan.org/fsw/ff/) — módulo de sistema de arquivos para armazenamento em cartão SD.
 - **DHT11, Encoder e SSD1306** — drivers de implementação própria.
 - **DS1302** — driver previsto com base na adaptação do driver DS1307 da FUNSAPE++.
+
+[docs]: https://daguerpedro.github.io/ATMega328p/
