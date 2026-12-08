@@ -1,3 +1,13 @@
+/**
+ * @file twi.hpp
+ * @author Pedro Daguer
+ * @brief Implementação do protocolo TWI/I2C para ATMega328p
+ * @version 1.0.0
+ * @date 2026-12-01
+ * 
+ * @copyright Copyright (c) 2026
+ * 
+ */
 #pragma once
 
 #define twi (TWI::getInstance())
@@ -5,6 +15,7 @@
 #include <avr/io.h>
 #include <stddef.h>
 
+/// @brief Implementação do protocolo TWI/I2C para ATMega328p.
 class TWI
 {
 public:

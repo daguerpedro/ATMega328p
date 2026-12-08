@@ -1,3 +1,13 @@
+/**
+ * @file SSD1306.hpp
+ * @author Pedro Daguer
+ * @brief Driver do controlador SSD1306 (display OLED) para ATMega328p. Depende de TWI.hpp
+ * @version 1.0.0
+ * @date 2026-12-01
+ * 
+ * @copyright Copyright (c) 2026
+ * 
+ */
 #pragma once
 
 #include <avr/pgmspace.h>

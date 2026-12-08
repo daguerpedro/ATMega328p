@@ -3,14 +3,12 @@
 #include "system.h"
 
 int main()
-{
-    cli();
-    
+{    
     System& sys = System::getInstance();
     
+    cli();
     sys.startDevices();
     sys.startPeripherals();
-
     sei();
 
     sys.run();

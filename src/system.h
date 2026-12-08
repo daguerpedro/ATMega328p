@@ -1,3 +1,13 @@
+/**
+ * @file system.h
+ * @author Pedro Daguer
+ * @brief Gerencia os periféricos, dispositivos internos e externos, interrupções entre outros.
+ * @version 1.0.0
+ * @date 2026-12-01
+ * 
+ * @copyright Copyright (c) 2026
+ * 
+ */
 #pragma once
 
 #include <ff.h>
@@ -8,6 +18,7 @@
 #include "drivers/dht11.hpp"
 #include "drivers/SSD1306.hpp"
 
+/// @brief Singleton, Implementação híbrida baseada em Eventos e Máquina de Estádos pequena.
 class System
 {
 public:
@@ -16,10 +27,16 @@ public:
 
     void run();
 
+    /// @brief Levanta a flag de atualização do RTC.
     inline void requestRTC() { fRequestRTC = true; }
+    
+    /// @brief Levanta a flag de amostragem.
     inline void requestSample() { fRequestSample = true; };
 
+    /// @brief Levanta a flag do atualização do encoder.
     inline void updateEncoder() { encoder.update(); };
+    
+    /// @brief Levanta a flag de amostragem da key do encoder.
     inline void sampleEncoderKey() { encoder.sampleKey(); }
 
 private:
@@ -91,6 +108,8 @@ private:
     ~System() = default;
 
 public:
+    /// @brief Acessar o singleton system
+    /// @return Instancia do System
     static System &getInstance() 
     { 
         static System sys; 
