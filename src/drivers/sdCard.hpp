@@ -13,12 +13,20 @@
 #include <avr/pgmspace.h>
 #include <ff.h>
 
+/// @brief Wrapper para a lib FatFS para ATMega328p.
 class SdCard
 {
 public:
+    /// @brief Monta o cartão SD em FAT.
+    /// @return 
     static FRESULT mount();
+
+    /// @brief Tick de operação do cartão.
     static void tick10ms();
 
+    /// @brief Converte um FRESULT para string em progmem.
+    /// @param res Resultado FRESULT do FatFS.
+    /// @return 
     static PGM_P ResultString_P(FRESULT res)
     {
         switch (res)
@@ -47,21 +55,41 @@ public:
         }
     }
 
+    /// @brief Abre um arquivo
+    /// @param file Estrutura do arquivo.
+    /// @param path Caminho do arquivo.
+    /// @param mode Modo de abertura.
+    /// @return Resultado do FatFS.
     static FRESULT openFile(FIL &file, const TCHAR *path, BYTE mode)
     {
         return f_open(&file, path, mode);
     }
 
+    /// @brief Le um arquivo.
+    /// @param file Estrutura do arquivo.
+    /// @param buffer Buffer para leitura.
+    /// @param size Tamanho da leitura.
+    /// @param bytesRead Feedback dos bytes lidos.
+    /// @return Resultado do FatFS.
     static FRESULT readFile(FIL &file, void *buffer, UINT size, UINT &bytesRead)
     {
         return f_read(&file, buffer, size, &bytesRead);
     }
 
+    /// @brief Escreve no arquivo.
+    /// @param file Estrutura do arquivo.
+    /// @param buffer Buffer para leitura.
+    /// @param size Tamanho da leitura.
+    /// @param bytesWritten Feedback dos bytes escritos.
+    /// @return Resultado do FatFS. 
     static FRESULT writeFile(FIL &file, const void *buffer, UINT size, UINT &bytesWritten)
     {
         return f_write(&file, buffer, size, &bytesWritten);
     }
 
+    /// @brief Fecha e salva u arquivo.
+    /// @param file Estrutura do arquivo.
+    /// @return Resultado do FatFS. 
     static FRESULT closeFile(FIL &file)
     {
         return f_close(&file);

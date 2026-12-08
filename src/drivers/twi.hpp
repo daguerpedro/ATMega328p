@@ -15,6 +15,7 @@
 #include <avr/io.h>
 #include <stddef.h>
 
+/// @brief Implementação do protocolo TWI/I2C para ATMega328p.
 class TWI
 {
 public:

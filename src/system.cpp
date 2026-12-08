@@ -11,15 +11,21 @@
 #include <stdio.h>
 #include <util/atomic.h>
 
+/// @brief Região onde somente System.cpp consegue ter acesso
 namespace
 {
-    const char cfgPath[] PROGMEM = "0:/cfg.cfg";
-    const char csvPath[] PROGMEM = "0:/data.csv";
-    const char logPath[] PROGMEM = "0:/lts_log.txt";
-    const char csvHeader[] PROGMEM = "data,hora,temperatura,unidade,humidade,unidade\n";
-    const char title[] PROGMEM = "ThermoLOG";
+    const char cfgPath[]    PROGMEM = "0:/cfg.cfg";
+    const char csvPath[]    PROGMEM = "0:/data.csv";
+    const char logPath[]    PROGMEM = "0:/lts_log.txt";
+    const char csvHeader[]  PROGMEM = "data;hora;temperatura;unidade;umidade;unidade\n";
+    const char title[]      PROGMEM = "ThermoLOG";
     constexpr size_t logMessageSize = sizeof("Clique para confirmar");
 
+    /// @brief Macro usando PROGMEM
+    /// @param file Struct arquivo
+    /// @param path Caminho arquivo
+    /// @param mode Modo leitura
+    /// @return Status de abertura
     FRESULT openFile_P(FIL &file, PGM_P path, BYTE mode)
     {
         char pathBuffer[sizeof(logPath)];
@@ -27,12 +33,21 @@ namespace
         return SdCard::openFile(file, pathBuffer, mode);
     }
 
+    /// @brief Macro para fechar
+    /// @param file Struct Arquivo
+    /// @param result Resultado da última operação feita
+    /// @return Status de fechamento
     FRESULT finishFile(FIL &file, FRESULT result)
     {
         const FRESULT closeResult = SdCard::closeFile(file);
         return result == FR_OK ? closeResult : result;
     }
 
+    /// @brief Macro para escrever bytes diretamente
+    /// @param file Struct Arquivo  
+    /// @param data Bytes
+    /// @param size Tamanho dos bytes
+    /// @return Status de escrita
     FRESULT writeBytes(FIL &file, const void *data, UINT size)
     {
         UINT written;
@@ -40,12 +55,14 @@ namespace
         return result == FR_OK && written != size ? FR_DENIED : result;
     }
 
+    /// @brief Contador de amostras
     uint16_t curSample = 0;
 }
 
+/// @brief Inicia o laço principal
 void System::run()
 {
-    // rtc.setTime( 14, 22, 00 );
+    // rtc.setTime( 8, 51, 00 );
 
     loadCfg();
     loadCSV();
@@ -67,6 +84,7 @@ void System::run()
     }
 }
 
+/// @brief Processa e exibe erros do SD, DHT11 e RTC. Salva no log caso cartão SD disponível.
 void System::raiseError()
 {
     char logMessage[logMessageSize];
@@ -100,9 +118,10 @@ void System::raiseError()
     }
 }
 
+/// @brief Inicia os dispositivos externos: Display, Encoder, DHT e RTC.
 void System::startDevices()
 {
-    if (display.init(Config::OLED_ADDRESS, true))
+    if(display.init(Config::OLED_ADDRESS, true))
         drawSplash();
     
     encoder.init
@@ -135,8 +154,12 @@ void System::startDevices()
         &rtcBuffer.min,
         &rtcBuffer.sec
     );
+
+
+    raiseError();
 }
 
+/// @brief Inicia os periféricos internos do microcontrolador: Timers e Interrupções.
 void System::startPeripherals()
 {
     pcint0.init(Config::ENCODER_INTERRUPT_PINS);
@@ -157,6 +180,7 @@ void System::startPeripherals()
     timer2.activateCompareAInterrupt();
 }
 
+/// @brief Verifica, atomicamente, se as flags foram levantadas.
 void System::checkFlags()
 {
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE)
@@ -169,6 +193,7 @@ void System::checkFlags()
     }
 };
 
+/// @brief Rotina de amostragem de dados do DHT11.
 void System::sampleRoutine()
 {
     if (sampleRequested)
@@ -207,6 +232,7 @@ void System::sampleRoutine()
     }
 }
 
+/// @brief Rotina de amostragem do RTC.
 void System::rtcRoutine()
 {
     if (rtcRequested && rtcRunning)
@@ -223,6 +249,7 @@ void System::rtcRoutine()
     }
 }
 
+/// @brief Tratamento de entradas.\n Rotina de atualização do Encoder.
 void System::inputRoutine()
 {
     const Encoder::InputAction action = encoder.getInputAction();
@@ -268,6 +295,7 @@ void System::inputRoutine()
 
 }
 
+/// @brief Prepara o CSV de amostrage.\n Cria o arquivo e grava o cabeçalho caso não exista.
 void System::loadCSV()
 {
     if(sdRunning == false)
@@ -288,6 +316,7 @@ void System::loadCSV()
     sdResult = finishFile(csv, sdResult);
 }
 
+/// @brief Carrega do cartão SD a configuração de unidade de temperatura.\n Cria a configuração padrão caso não exista.
 void System::loadCfg()
 {
     // -------------------- MONTAGEM DO DISCO --------------------
@@ -322,6 +351,7 @@ void System::loadCfg()
         writeCfg();
 }
 
+/// @brief Escreve a configuração de unidade de temperatura atual no arquivo de configuração no cartão SD.
 void System::writeCfg()
 {
     if (!sdRunning)
@@ -336,6 +366,10 @@ void System::writeCfg()
     sdResult = finishFile(cfg, writeBytes(cfg, buffer, sizeof(buffer)));
 }
 
+/// @brief Caso `logMessage` == `nullptr` escreve um amostra. Caso `logMessage` != `nullptr` escreve o log e ignora `degrees` e `decimals`.
+/// @param logMessage Mensagem de log.
+/// @param degrees Temperatura (`inteiro`) com unidade já calculada (°C / °F).
+/// @param decimals Temperatura (`decimal`) com unidade já calculada (°C / °F).
 void System::writeRecord(const char *logMessage, unsigned degrees, unsigned decimals)
 {
     if (!sdRunning)
@@ -378,6 +412,7 @@ void System::writeRecord(const char *logMessage, unsigned degrees, unsigned deci
         sdResult = finishFile(file, writeBytes(file, buffer, static_cast<UINT>(length)));
 }
 
+/// @brief Atualiza a tela do Display.
 void System::drawScreen()
 {
     if (updateScreen)
@@ -391,12 +426,14 @@ void System::drawScreen()
     }
 }
 
+/// @brief Desenha a SplashScreen.
 void System::drawSplash()
 {
     display.clearDisplay();
     display.print_P(30, 8, title);
 }
 
+/// @brief Desenha a tela de exibição dos sensores.
 void System::drawSensors()
 {
     display.print_P(30, 8, title);
@@ -422,6 +459,7 @@ void System::drawSensors()
     }
 }
 
+/// @brief Desenha a tela de configuração.
 void System::drawConfig()
 {
     display.print_P(0, 0, PSTR("Configuracao"));
@@ -437,27 +475,32 @@ void System::drawConfig()
     display.print_P(0, 32, PSTR("Clique para confirmar"));
 }
 
+/// @brief Levanta a flag de atualização do RTC.
 void timer1CompareBCallback()
 {
     System::getInstance().requestRTC();
 }
 
+/// @brief Levanta a flag de amostragem e a flag de atualização do RTC.
 void timer1CompareACallback()
 {
     System::getInstance().requestSample();
     System::getInstance().requestRTC();
 }
 
+/// @brief Levanta a flag de amostragem da key do encoder.
 void timer0CompareACallback()
 {
     System::getInstance().sampleEncoderKey();
 }
 
+/// @brief Envia o tick de operação do cartão SD.
 void timer2CompareACallback()
 {
     SdCard::tick10ms();
 }
 
+/// @brief Levanta a flag do atualização do encoder.
 void pcint0InterruptCallback()
 {
     System::getInstance().updateEncoder();

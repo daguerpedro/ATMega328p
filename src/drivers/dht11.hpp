@@ -17,6 +17,7 @@
 #include <util/delay.h>
 #include <util/atomic.h>
 
+/// @brief Driver para o sensor de temperatura e umidade DHT11 & KY015 para ATMega328p.
 class DHT11
 {
 public:
@@ -26,6 +27,7 @@ public:
     DHT11(const DHT11 &) = delete;
     DHT11 &operator=(const DHT11 &) = delete;
 
+    /// @brief Resultados de operações do DHT11.
     enum class Result : uint8_t
     {
         OK,
@@ -36,6 +38,9 @@ public:
         ChecksumError
     };
 
+    /// @brief Converte Result em uma string gravada em progmem.
+    /// @param res DHT11::Result de uma operação a ser convertido para string.
+    /// @return  String PTSTR.
     static PGM_P ResultString_P(Result res)
     {
         switch (res)
@@ -51,6 +56,7 @@ public:
         return PSTR("Unknown");
     }
 
+    /// @brief Estrutura de dados de Temperatura e Umidade.
     struct Data
     {
         uint8_t humidity;
@@ -59,6 +65,10 @@ public:
         uint8_t temperatureDecimal;
     };
 
+    /// @brief Inicia o DHT11.
+    /// @param port Registrador associado à porta de dados do DHT11.
+    /// @param pinIndex Pino associado ao DHT11.
+    /// @return Resultado de inicialização.
     Result init(ioRegAddress_t port, PinIndex pinIndex)
     {
         if (static_cast<uint8_t>(pinIndex) >= 8 || m_gpio.isInitialized() || !m_gpio.init(port, pinIndex))
@@ -72,6 +82,9 @@ public:
         return Result::OK;
     }
 
+    /// @brief Amostra a temperatura e umidade.
+    /// @param out Buffer de saída.
+    /// @return Resultado da amostragem.
     Result read(Data &out)
     {
         if (!m_gpio.isInitialized())

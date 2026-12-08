@@ -17,6 +17,7 @@
 class Encoder
 {
 public:
+    /// @brief Eventos de botão.
     enum class KeyEvent : uint16_t
     {
         NONE,
@@ -24,6 +25,7 @@ public:
         RELEASE,
     };
 
+    /// @brief Eventos de rotação.
     enum class RotEvent : uint16_t
     {
         NONE,
@@ -31,6 +33,7 @@ public:
         COUNTERCLOCK,
     };
 
+    /// @brief Buffer com a última ação de entrada (input) registrada.
     struct InputAction
     {
         KeyEvent keyAction;
@@ -38,6 +41,7 @@ public:
         bool clicked = false;
     };
 
+    /// @brief Estados do encoder.
     struct InputState
     {
         bool s1 = false;
@@ -45,6 +49,7 @@ public:
         bool key = false;
     };
 
+    /// @brief Erros associados ao GPIO do encoder.
     enum class Error : uint8_t
     {
         NONE,
@@ -54,6 +59,7 @@ public:
         GPIO_MODE_FAILED,
     };
 
+    /// @brief Pino do encoder.
     enum class Input : uint8_t
     {
         NONE,
@@ -62,6 +68,7 @@ public:
         KEY,
     };
 
+    /// @brief Buffer de erro.
     struct ErrorInfo
     {
         Error code;
@@ -72,6 +79,14 @@ public:
     Encoder(const Encoder &) = delete;
     Encoder &operator=(const Encoder &) = delete;
 
+    /// @brief Inicia o encoder e configura o GPIO associado.
+    /// @param port Registrador associada aos switchs do encoder.
+    /// @param s1 Pino associado ao Switch 1.
+    /// @param s2 Pino associado ao Switch 2.
+    /// @param keyPort Registrador associado a Key do encoder.
+    /// @param key Pino associado a Key do encoder.
+    /// @param pullUp Configurar GPIO do encoder como Pull Up.
+    /// @return Se o GPIO foi configurado e iniciado corretamente (Não o encoder, uma vez que é composto por botões).
     bool init(ioRegAddress_t port, PinIndex s1, PinIndex s2, ioRegAddress_t keyPort, PinIndex key, bool pullUp = true)
     {
         ATOMIC_BLOCK(ATOMIC_RESTORESTATE)
@@ -127,11 +142,16 @@ public:
         return true;
     }
 
+    /// @brief Recupera o último erro.
+    /// @return O buffer de erro.
     ErrorInfo getLastErrorInfo() const
     {
         return m_lastError;
     }
 
+    /// @brief Converte um erro para string em progmem.
+    /// @param error Estrutura do erro.
+    /// @return A string do erro.
     static const char *ErrorString(Error error)
     {
         switch (error)
@@ -146,6 +166,7 @@ public:
         return "Unknown encoder error";
     }
 
+    /// @brief Atualiza o encoder, verificando por transições e inputs.
     void update()
     {
         if (!m_ready)
@@ -175,6 +196,7 @@ public:
         }
     }
 
+    /// @brief Amostra o botão key do encoder.
     void sampleKey()
     {
         if (!m_ready)
@@ -214,6 +236,8 @@ public:
         }
     }
 
+    /// @brief Pega as ações de entrada com proteção atômica.
+    /// @return 
     InputAction getInputAction()
     {
         InputAction act;
@@ -232,6 +256,8 @@ public:
         return act;
     }
 
+    /// @brief Pega o estado do encoder com proteção atômica.
+    /// @return 
     InputState getInputState() const
     {
         InputState state;
