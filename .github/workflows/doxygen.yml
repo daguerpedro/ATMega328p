@@ -3,7 +3,6 @@ name: Publicar documentação Doxygen
 on:
   push:
     branches:
-      - projeto
       - master
 
 permissions:
@@ -36,16 +35,13 @@ jobs:
 
       - name: Gerar a documentação
         run: |
-          {
-            cat Doxyfile
-            printf '\nOUTPUT_DIRECTORY = _site\n'
-          } | doxygen -
-          test -s _site/index.html
+          doxygen Doxyfile
+          test -s docs/doxygen/index.html
 
       - name: Enviar o HTML
         uses: actions/upload-pages-artifact@v4
         with:
-          path: _site
+          path: docs/doxygen
 
       - name: Publicar no GitHub Pages
         id: deploy

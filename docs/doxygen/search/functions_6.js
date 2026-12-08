@@ -1,5 +1,0 @@
-var searchData=
-[
-  ['main_0',['main',['../main_8cpp.html#ae66f6b31b5ad750f1fe042a706a4e3d4',1,'main.cpp']]],
-  ['mount_1',['mount',['../classSdCard.html#a870c2527da7d335769c467dab3782937',1,'SdCard']]]
-];
