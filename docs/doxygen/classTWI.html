@@ -1,0 +1,560 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ThermoLOG: Referência da Classe TWI</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ThermoLOG
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Gerado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Busca');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('classTWI.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Carregando...</div>
+<div class="SRStatus" id="Searching">Procurando...</div>
+<div class="SRStatus" id="NoMatches">Nenhuma entrada encontrado</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#pub-types">Tipos Públicos</a> &#124;
+<a href="#pub-methods">Membros Públicos</a> &#124;
+<a href="#pub-static-methods">Membros públicos estáticos</a> &#124;
+<a href="#pub-static-attribs">Atributos Públicos Estáticos</a> &#124;
+<a href="classTWI-members.html">Lista de todos os Membros</a>  </div>
+  <div class="headertitle"><div class="title">Referência da Classe TWI</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Implementação do protocolo TWI/I2C para ATMega328p.  
+ <a href="classTWI.html#details">Mais...</a></p>
+
+<p><code>#include &lt;<a class="el" href="twi_8hpp_source.html">twi.hpp</a>&gt;</code></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
+Tipos Públicos</h2></td></tr>
+<tr class="memitem:aaeacd6421014ffcae0b0acc7c1c8d1be" id="r_aaeacd6421014ffcae0b0acc7c1c8d1be"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1be">Result</a> : uint8_t { <br />
+&#160;&#160;<a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1bea6adf97f83acf6453d4a6a4b1070f3754">None</a>
+, <a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1beae0aa021e21dddbd6d8cecec71e9cf564">OK</a>
+, <a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1bea4bbb8f967da6d1a610596d7257179c2b">Invalid</a>
+, <a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1bea062b178ecb015aa2e6324dffd1b4f5f2">BusError</a>
+, <br />
+&#160;&#160;<a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1bea5c642867bcd564f28fbb79aec4501efa">TimeOut</a>
+, <a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1bea56f991230a68b28c915c9edf0a29e9eb">AddressNack</a>
+, <a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1bea2cfa78cc4ecdfe41a0ab44e8d53bc602">DataNack</a>
+, <a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1bea2dd6ed6c891cbb02a2919b02931d31a4">ArbitrationLost</a>
+, <br />
+&#160;&#160;<a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1beabdb02da7c1238219ca3dfa8aec6940c9">Unexpected</a>
+, <a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1bea9646ad3a1c3e708b4fa8b4b4270fbab6">NotInitialized</a>
+<br />
+ }</td></tr>
+<tr class="separator:aaeacd6421014ffcae0b0acc7c1c8d1be"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1148ad04d056427b63adf580c380dd3c" id="r_a1148ad04d056427b63adf580c380dd3c"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTWI.html#a1148ad04d056427b63adf580c380dd3c">Prescaler</a> : uint8_t { <a class="el" href="classTWI.html#a1148ad04d056427b63adf580c380dd3caaf2c699cdfcc3d8a67c38889aea60156">PS_1</a> = 0x00
+, <a class="el" href="classTWI.html#a1148ad04d056427b63adf580c380dd3cad01a2fba340e44606cb932b086f27a75">PS_4</a> = 0x01
+, <a class="el" href="classTWI.html#a1148ad04d056427b63adf580c380dd3cab9652296e385e314ac2aa67878eacfe5">PS_16</a> = 0x02
+, <a class="el" href="classTWI.html#a1148ad04d056427b63adf580c380dd3ca97fb148ab1accd5462d69022d83b0ced">PS_64</a> = 0x03
+ }</td></tr>
+<tr class="separator:a1148ad04d056427b63adf580c380dd3c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Membros Públicos</h2></td></tr>
+<tr class="memitem:ac1b5ddc39cc7cac0652460e06501a454" id="r_ac1b5ddc39cc7cac0652460e06501a454"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTWI.html#ac1b5ddc39cc7cac0652460e06501a454">TWI</a> (const <a class="el" href="classTWI.html">TWI</a> &amp;)=delete</td></tr>
+<tr class="separator:ac1b5ddc39cc7cac0652460e06501a454"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a14073085ad84f78722e0c0cd5b1fd67d" id="r_a14073085ad84f78722e0c0cd5b1fd67d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classTWI.html">TWI</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTWI.html#a14073085ad84f78722e0c0cd5b1fd67d">operator=</a> (const <a class="el" href="classTWI.html">TWI</a> &amp;)=delete</td></tr>
+<tr class="separator:a14073085ad84f78722e0c0cd5b1fd67d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9c9795ab6bc19beec8d61c0cd028865e" id="r_a9c9795ab6bc19beec8d61c0cd028865e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1be">Result</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTWI.html#a9c9795ab6bc19beec8d61c0cd028865e">init</a> (uint32_t frequency, <a class="el" href="classTWI.html#a1148ad04d056427b63adf580c380dd3c">Prescaler</a> scale)</td></tr>
+<tr class="separator:a9c9795ab6bc19beec8d61c0cd028865e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0d746821478fd96eb6b5a97757b7f3e3" id="r_a0d746821478fd96eb6b5a97757b7f3e3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1be">Result</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTWI.html#a0d746821478fd96eb6b5a97757b7f3e3">write</a> (uint8_t address, const uint8_t *data, size_t length)</td></tr>
+<tr class="separator:a0d746821478fd96eb6b5a97757b7f3e3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a55651ce8e7cbeb2ab673245f152a40a8" id="r_a55651ce8e7cbeb2ab673245f152a40a8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1be">Result</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTWI.html#a55651ce8e7cbeb2ab673245f152a40a8">read</a> (uint8_t address, uint8_t *data, size_t length)</td></tr>
+<tr class="separator:a55651ce8e7cbeb2ab673245f152a40a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a85544ff193558a9151c5a782f2da5de9" id="r_a85544ff193558a9151c5a782f2da5de9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1be">Result</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTWI.html#a85544ff193558a9151c5a782f2da5de9">writeRead</a> (uint8_t address, const uint8_t *tx, size_t txLen, uint8_t *rx, size_t rxLen)</td></tr>
+<tr class="separator:a85544ff193558a9151c5a782f2da5de9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa54e1be8eab99396cf93fd52dbddcf8f" id="r_aa54e1be8eab99396cf93fd52dbddcf8f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1be">Result</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTWI.html#aa54e1be8eab99396cf93fd52dbddcf8f">sendAddress</a> (uint8_t address, bool <a class="el" href="classTWI.html#a55651ce8e7cbeb2ab673245f152a40a8">read</a>)</td></tr>
+<tr class="memdesc:aa54e1be8eab99396cf93fd52dbddcf8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Envia para o <a class="el" href="classTWI.html" title="Implementação do protocolo TWI/I2C para ATMega328p.">TWI</a> o endereço do SLAVE.  <br /></td></tr>
+<tr class="separator:aa54e1be8eab99396cf93fd52dbddcf8f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Membros públicos estáticos</h2></td></tr>
+<tr class="memitem:a648d23475b0a903ac25ffdf8e794caa1" id="r_a648d23475b0a903ac25ffdf8e794caa1"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classTWI.html">TWI</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTWI.html#a648d23475b0a903ac25ffdf8e794caa1">getInstance</a> ()</td></tr>
+<tr class="separator:a648d23475b0a903ac25ffdf8e794caa1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Atributos Públicos Estáticos</h2></td></tr>
+<tr class="memitem:a18f66d1ee6825195d28395d5050f1e24" id="r_a18f66d1ee6825195d28395d5050f1e24"><td class="memItemLeft" align="right" valign="top">static constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTWI.html#a18f66d1ee6825195d28395d5050f1e24">TIMEOUT</a> = 60000</td></tr>
+<tr class="separator:a18f66d1ee6825195d28395d5050f1e24"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Descrição detalhada</h2>
+<div class="textblock"><p>Implementação do protocolo TWI/I2C para ATMega328p. </p>
+</div><h2 class="groupheader">Documentação das enumerações</h2>
+<a id="a1148ad04d056427b63adf580c380dd3c" name="a1148ad04d056427b63adf580c380dd3c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1148ad04d056427b63adf580c380dd3c">&#9670;&#160;</a></span>Prescaler</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="classTWI.html#a1148ad04d056427b63adf580c380dd3c">TWI::Prescaler</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumeradores</th></tr><tr><td class="fieldname"><a id="a1148ad04d056427b63adf580c380dd3caaf2c699cdfcc3d8a67c38889aea60156" name="a1148ad04d056427b63adf580c380dd3caaf2c699cdfcc3d8a67c38889aea60156"></a>PS_1&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a1148ad04d056427b63adf580c380dd3cad01a2fba340e44606cb932b086f27a75" name="a1148ad04d056427b63adf580c380dd3cad01a2fba340e44606cb932b086f27a75"></a>PS_4&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a1148ad04d056427b63adf580c380dd3cab9652296e385e314ac2aa67878eacfe5" name="a1148ad04d056427b63adf580c380dd3cab9652296e385e314ac2aa67878eacfe5"></a>PS_16&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a1148ad04d056427b63adf580c380dd3ca97fb148ab1accd5462d69022d83b0ced" name="a1148ad04d056427b63adf580c380dd3ca97fb148ab1accd5462d69022d83b0ced"></a>PS_64&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
+<a id="aaeacd6421014ffcae0b0acc7c1c8d1be" name="aaeacd6421014ffcae0b0acc7c1c8d1be"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaeacd6421014ffcae0b0acc7c1c8d1be">&#9670;&#160;</a></span>Result</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1be">TWI::Result</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumeradores</th></tr><tr><td class="fieldname"><a id="aaeacd6421014ffcae0b0acc7c1c8d1bea6adf97f83acf6453d4a6a4b1070f3754" name="aaeacd6421014ffcae0b0acc7c1c8d1bea6adf97f83acf6453d4a6a4b1070f3754"></a>None&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="aaeacd6421014ffcae0b0acc7c1c8d1beae0aa021e21dddbd6d8cecec71e9cf564" name="aaeacd6421014ffcae0b0acc7c1c8d1beae0aa021e21dddbd6d8cecec71e9cf564"></a>OK&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="aaeacd6421014ffcae0b0acc7c1c8d1bea4bbb8f967da6d1a610596d7257179c2b" name="aaeacd6421014ffcae0b0acc7c1c8d1bea4bbb8f967da6d1a610596d7257179c2b"></a>Invalid&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="aaeacd6421014ffcae0b0acc7c1c8d1bea062b178ecb015aa2e6324dffd1b4f5f2" name="aaeacd6421014ffcae0b0acc7c1c8d1bea062b178ecb015aa2e6324dffd1b4f5f2"></a>BusError&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="aaeacd6421014ffcae0b0acc7c1c8d1bea5c642867bcd564f28fbb79aec4501efa" name="aaeacd6421014ffcae0b0acc7c1c8d1bea5c642867bcd564f28fbb79aec4501efa"></a>TimeOut&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="aaeacd6421014ffcae0b0acc7c1c8d1bea56f991230a68b28c915c9edf0a29e9eb" name="aaeacd6421014ffcae0b0acc7c1c8d1bea56f991230a68b28c915c9edf0a29e9eb"></a>AddressNack&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="aaeacd6421014ffcae0b0acc7c1c8d1bea2cfa78cc4ecdfe41a0ab44e8d53bc602" name="aaeacd6421014ffcae0b0acc7c1c8d1bea2cfa78cc4ecdfe41a0ab44e8d53bc602"></a>DataNack&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="aaeacd6421014ffcae0b0acc7c1c8d1bea2dd6ed6c891cbb02a2919b02931d31a4" name="aaeacd6421014ffcae0b0acc7c1c8d1bea2dd6ed6c891cbb02a2919b02931d31a4"></a>ArbitrationLost&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="aaeacd6421014ffcae0b0acc7c1c8d1beabdb02da7c1238219ca3dfa8aec6940c9" name="aaeacd6421014ffcae0b0acc7c1c8d1beabdb02da7c1238219ca3dfa8aec6940c9"></a>Unexpected&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="aaeacd6421014ffcae0b0acc7c1c8d1bea9646ad3a1c3e708b4fa8b4b4270fbab6" name="aaeacd6421014ffcae0b0acc7c1c8d1bea9646ad3a1c3e708b4fa8b4b4270fbab6"></a>NotInitialized&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Construtores e Destrutores</h2>
+<a id="ac1b5ddc39cc7cac0652460e06501a454" name="ac1b5ddc39cc7cac0652460e06501a454"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac1b5ddc39cc7cac0652460e06501a454">&#9670;&#160;</a></span>TWI()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">TWI::TWI </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classTWI.html">TWI</a> &amp;&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">delete</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<h2 class="groupheader">Documentação das funções</h2>
+<a id="a648d23475b0a903ac25ffdf8e794caa1" name="a648d23475b0a903ac25ffdf8e794caa1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a648d23475b0a903ac25ffdf8e794caa1">&#9670;&#160;</a></span>getInstance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="classTWI.html">TWI</a> &amp; TWI::getInstance </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9c9795ab6bc19beec8d61c0cd028865e" name="a9c9795ab6bc19beec8d61c0cd028865e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9c9795ab6bc19beec8d61c0cd028865e">&#9670;&#160;</a></span>init()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1be">Result</a> TWI::init </td>
+          <td>(</td>
+          <td class="paramtype">uint32_t&#160;</td>
+          <td class="paramname"><em>frequency</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classTWI.html#a1148ad04d056427b63adf580c380dd3c">Prescaler</a>&#160;</td>
+          <td class="paramname"><em>scale</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a14073085ad84f78722e0c0cd5b1fd67d" name="a14073085ad84f78722e0c0cd5b1fd67d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a14073085ad84f78722e0c0cd5b1fd67d">&#9670;&#160;</a></span>operator=()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classTWI.html">TWI</a> &amp; TWI::operator= </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classTWI.html">TWI</a> &amp;&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">delete</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a55651ce8e7cbeb2ab673245f152a40a8" name="a55651ce8e7cbeb2ab673245f152a40a8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a55651ce8e7cbeb2ab673245f152a40a8">&#9670;&#160;</a></span>read()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1be">Result</a> TWI::read </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t&#160;</td>
+          <td class="paramname"><em>address</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t *&#160;</td>
+          <td class="paramname"><em>data</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>length</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa54e1be8eab99396cf93fd52dbddcf8f" name="aa54e1be8eab99396cf93fd52dbddcf8f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa54e1be8eab99396cf93fd52dbddcf8f">&#9670;&#160;</a></span>sendAddress()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1be">Result</a> TWI::sendAddress </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t&#160;</td>
+          <td class="paramname"><em>address</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>read</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Envia para o <a class="el" href="classTWI.html" title="Implementação do protocolo TWI/I2C para ATMega328p.">TWI</a> o endereço do SLAVE. </p>
+<dl class="params"><dt>Parâmetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">address</td><td>Endereço 7 bits </td></tr>
+    <tr><td class="paramname">read</td><td>true: LEITURA | false: ESCRITA </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Retorna</dt><dd></dd></dl>
+
+</div>
+</div>
+<a id="a0d746821478fd96eb6b5a97757b7f3e3" name="a0d746821478fd96eb6b5a97757b7f3e3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d746821478fd96eb6b5a97757b7f3e3">&#9670;&#160;</a></span>write()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1be">Result</a> TWI::write </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t&#160;</td>
+          <td class="paramname"><em>address</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint8_t *&#160;</td>
+          <td class="paramname"><em>data</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>length</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a85544ff193558a9151c5a782f2da5de9" name="a85544ff193558a9151c5a782f2da5de9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a85544ff193558a9151c5a782f2da5de9">&#9670;&#160;</a></span>writeRead()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classTWI.html#aaeacd6421014ffcae0b0acc7c1c8d1be">Result</a> TWI::writeRead </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t&#160;</td>
+          <td class="paramname"><em>address</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint8_t *&#160;</td>
+          <td class="paramname"><em>tx</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>txLen</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t *&#160;</td>
+          <td class="paramname"><em>rx</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>rxLen</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<h2 class="groupheader">Atributos</h2>
+<a id="a18f66d1ee6825195d28395d5050f1e24" name="a18f66d1ee6825195d28395d5050f1e24"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a18f66d1ee6825195d28395d5050f1e24">&#9670;&#160;</a></span>TIMEOUT</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr uint16_t TWI::TIMEOUT = 60000</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<hr/>A documentação para essa classe foi gerada a partir do seguinte arquivo:<ul>
+<li>src/drivers/<a class="el" href="twi_8hpp_source.html">twi.hpp</a></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="classTWI.html">TWI</a></li>
+    <li class="footer">Gerado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

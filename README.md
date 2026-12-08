@@ -38,11 +38,6 @@ O firmware é desenvolvido em C++ para a arquitetura AVR de 8 bits, utilizando u
 ### Bibliotecas e drivers
 
 - [FUNSAPE++ AVR8](https://github.com/leandroschwarz/funsapeAvr8Lib_xxx/) (`development2`) — biblioteca utilitária para AVR-GCC, desenvolvida pelo Prof. Leandro Schwarz.
-- [SSD1306](https://github.com/lexus2k/ssd1306) — biblioteca para controle do display OLED.
 - [FatFs](https://elm-chan.org/fsw/ff/) — módulo de sistema de arquivos para armazenamento em cartão SD.
-- **DHT11 e Encoder** — drivers de implementação própria.
+- **DHT11, Encoder e SSD1306** — drivers de implementação própria.
 - **DS1302** — driver previsto com base na adaptação do driver DS1307 da FUNSAPE++.
-
-## Documentação
-
-A documentação oficial do projeto está disponível no arquivo `projeto_termo_higrometro.pdf`, que apresenta os requisitos do sistema, a arquitetura de hardware e firmware, os diagramas e a estratégia de desenvolvimento.

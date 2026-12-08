@@ -15,6 +15,7 @@
 
 #include "funsape/peripheral/pcint0.hpp"
 
+/// @brief Configurações dos periféricos e dispositivos internos/externos.
 namespace Config
 {
     constexpr uint8_t               OLED_ADDRESS            = 0x3C;         // A5:SCL  A4:SDA 

@@ -1,0 +1,24 @@
+PROJECT_NAME     = "ThermoLOG"
+
+INPUT            = src README.md
+RECURSIVE        = YES
+FILE_PATTERNS    = *.c *.h *.cpp *.hpp *.md
+
+EXCLUDE          = src/funsape \
+                   src/drivers/ds1302.cpp \
+                   src/drivers/ds1302.hpp \
+                   PLANS.md \
+                   AGENTS.md
+
+EXTRACT_ALL      = YES
+
+OUTPUT_DIRECTORY = docs/doxygen
+OUTPUT_LANGUAGE = Brazilian
+USE_MDFILE_AS_MAINPAGE = README.md
+
+GENERATE_HTML    = YES
+HTML_OUTPUT      = .
+GENERATE_LATEX   = NO
+HAVE_DOT         = NO
+
+GENERATE_TREEVIEW = YES
