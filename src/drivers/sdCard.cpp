@@ -14,15 +14,7 @@ FRESULT SdCard::mount()
     if (mounted)
         return FR_OK;
 
-    GpioPin hardwareSs;
-    if (!hardwareSs.init(&PORTB, PinIndex::P2))
-        return FR_INT_ERR;
-
-    hardwareSs.high();
-    if (!hardwareSs.setMode(PinMode::OUTPUT_PUSH_PULL))
-        return FR_INT_ERR;
-
-    sdCardCreate(LOCATION_PD4);
+    sdCardCreate(LOCATION_PB2);
 
     const FRESULT result = f_mount(&volume, "0:", 1);
     mounted = result == FR_OK;

@@ -1,0 +1,48 @@
+----------------------------------------------------------
+timer1:
+
+duracao rotina interrupcao timer1: 2.708 us
+tempo entre interrupcoes: 2,002 s
+
+duracao segunda interrupção timer1: 1,04 us
+temp entre a segunda interrupcao: 2 s
+
+----------------------------------------------------------
+timer0:
+
+duracao: 4.5 us
+tempo entre: 1.001 ms
+
+----------------------------------------------------------
+timer2:
+
+duracao: 1.9 us
+tempo entre: 9.995 ms
+
+----------------------------------------------------------
+sampleRoutine:
+
+duracao sem gravar: 24,1 ms
+duracao 4seg: 47 ms
+duracao no 6seg: 24 ms
+duracao no 10: 24ms
+duracao no 12: 12ms
+duracao no 14: 47ms
+duracao mudança pag: 208 ms
+
+tempo entre: 2 s
+
+----------------------------------------------------------
+rtcRoutine:
+
+duracao: 1.8 ms
+tempo entre: 1 s
+
+----------------------------------------------------------
+draw screen:
+
+duracao: 25 ms
+tempo entre: 1.025 s
+
+----------------------------------------------------------
+Duty Idle: 94,816%
